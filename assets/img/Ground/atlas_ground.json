@@ -1,0 +1,62 @@
+{
+	"textures": [
+		{
+			"image": "atlas_ground.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 1024,
+				"h": 512
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "atlas_ground-0.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 1024,
+						"h": 384
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 1024,
+						"h": 384
+					},
+					"frame": {
+						"x": 0,
+						"y": 0,
+						"w": 1024,
+						"h": 384
+					}
+				},
+				{
+					"filename": "foliage.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 768,
+						"h": 128
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 768,
+						"h": 128
+					},
+					"frame": {
+						"x": 0,
+						"y": 384,
+						"w": 768,
+						"h": 128
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "https://www.codeandweb.com/texturepacker",
+		"version": "3.0",
+		"smartupdate": "$TexturePacker:SmartUpdate:9e656be0e544d261ce035595c15523a4:8b5b4341290c8f7694be73da577b17de:8c63f0ae25c41985ce06467511312444$"
+	}
+}

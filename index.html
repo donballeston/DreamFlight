@@ -1,0 +1,55 @@
+<!doctype html> 
+<html lang="en"> 
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Dream Flight</title> <!-- Título de la pestaña del navegador -->
+    <script src="//cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.js"></script>
+
+    <script src="js/Player.js"></script>
+    <script src="js/VueloImpulso.js"></script>
+    <script src="js/Parallax.js"></script>
+    <script src="js/Pickups.js"></script>
+    <script src="js/SpawnCheckpoints.js"></script>
+    <script src="js/Victoria.js"></script>
+    <script src="js/Olas.js"></script>
+    <script src="js/HUD.js"></script>
+    <script src="js/Enemies.js"></script>
+    <script src="js/EscenaCarga.js"></script>
+    <script src="js/EscenaTitulo.js"></script>
+    <script src="js/EscenaNivel1.js"></script>
+
+    <style type="text/css"> /* Estilos CSS internos */
+        
+        body {/* Cuerpo de la página */
+            margin: 0; /* Elimina los márgenes por defecto del navegador */
+        }
+    </style>
+</head>
+
+<body> <!-- Cuerpo visible de la página -->
+
+    <script type="text/javascript"> <!-- Inicio de la configuración principal del juego -->
+        //=======================================================
+        //=======================================================
+        //=======================================================
+        var config = { // Objeto de configuración principal del juego
+            type: Phaser.AUTO, // Elige WebGL o Canvas automáticamente según soporte
+            width: 960, // Ancho del lienzo en píxeles
+            height: 540, // Alto del lienzo en píxeles
+            physics: { // Configuración del motor de físicas
+                default: 'arcade', // Usa el motor Arcade
+                arcade: { // Ajustes del motor Arcade
+                    gravity: { y: 700 }, // Gravedad global en el eje Y
+                    debug: true // Oculta o muestra cajas de colisión
+                }
+            },
+            scene: [EscenaCarga, EscenaTitulo, EscenaNivel1] // Lista de escenas; la primera del array arranca automáticamente
+        };
+
+        var game = new Phaser.Game(config); // Crea e inicia la instancia del juego con "config"
+    </script>
+
+</body>
+
+</html>
