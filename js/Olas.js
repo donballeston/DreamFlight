@@ -1,27 +1,41 @@
 //========================================================================================
-//======================================== OLAS  =========================================
+//======================================== OLAS ==========================================
 //========================================================================================
 
-// Defino la clase Olas para crear olas animadas desde Tiled
+// Defino la clase Olas para crear las olas animadas desde Tiled
 class Olas {
+    //====================================================================
+    //=========================== ANIMACIÓN DE OLAS ======================
+    //====================================================================
+
     // Recibo la escena y el mapa de Tiled
     constructor(escena, map) {
-        // Creo la animación de 16 frames en bucle a 12 FPS desde el atlas 'waves'
+        // Creo el array con los 16 frames del atlas
+        var framesOla = [];
+        // Recorro del 0 al 15 para añadir cada frame
+        for (var i = 0; i < 16; i++) {
+            framesOla.push({ key: 'waves', frame: 'waves/wave' + i + '.png' });
+        }
+
+        // Creo la animación de la ola en bucle
         escena.anims.create({
-            // Nombre con el que identificaré la animación
-            key: 'anim-ola',
-            // Lista de los 16 frames del atlas ('waves/wave0.png' a 'waves/wave15.png')
-            frames: Array.from({ length: 16 }, (_, i) => ({ key: 'waves', frame: `waves/wave${i}.png` })),
-            // Velocidad de la animación en fotogramas por segundo
-            frameRate: 12,
-            // Repite la animación indefinidamente
-            repeat: -1
+            key: 'anim-ola', // Clave de la animación
+            frames: framesOla, // Frames de la animación
+            frameRate: 12, // Fotogramas por segundo
+            repeat: -1 // Repetición infinita
         });
 
-        // Recorro los objetos colocados en la capa 'waves' de Tiled
-        map.getObjectLayer('waves').objects.forEach((obj) => {
-            // Creo el sprite en (obj.x, obj.y) con el primer frame y reproduzco la animación
-            escena.add.sprite(obj.x, obj.y, 'waves', 'waves/wave0.png').play('anim-ola');
-        });
+        //================================================================
+        //======================= OBJETOS DESDE TILED ======================
+        //================================================================
+
+        // Recorro los objetos de la capa 'waves' de Tiled
+        var objetos = map.getObjectLayer('waves').objects;
+        for (var j = 0; j < objetos.length; j++) {
+            var obj = objetos[j];
+            // Creo el sprite de la ola y reproduzco la animación
+            var ola = escena.add.sprite(obj.x, obj.y, 'waves', 'waves/wave0.png');
+            ola.play('anim-ola');
+        }
     }
 }

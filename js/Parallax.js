@@ -1,66 +1,56 @@
-// Defino la función ParallaxFondo para crear capas de fondo y moverlas con cámara y scroll automático
-function ParallaxFondo(escena, clavesTexturas, opciones) {
-    // Obtengo el ancho del escenario desde las opciones
-    const anchoEscenario = opciones.ancho;
-    // Obtengo el alto del escenario desde las opciones
-    const altoEscenario = opciones.alto;
-    // Guardo los factores de movimiento de cámara por capa
-    const factoresCamara = opciones.velocidades;
-    // Guardo la velocidad de scroll automático de la capa 0
-    const velocidadScrollBg1 = opciones.scrollBg1 || 0;
-    // Guardo la velocidad de scroll automático de la capa 2
-    const velocidadScrollBg3 = opciones.scrollBg3 || 0;
-    // Guardo la profundidad base de dibujo para el fondo
-    const profundidadBase = opciones.depth;
-    // Creo el array donde guardaré cada capa configurada
-    const capas = [];
-    // Recorro cada clave de textura para crear su TileSprite
-    clavesTexturas.forEach((clave, indice) => {
-        // Leo el alto original de la imagen cargada
-        const altoOriginal = escena.textures.get(clave).getSourceImage().height;
-        // Calculo la escala para ajustar la imagen al alto del escenario
-        const escala = altoEscenario / altoOriginal;
-        // Creo el TileSprite cubriendo todo el escenario desde (0, 0)
-        const spriteFondo = escena.add.tileSprite(0, 0, anchoEscenario, altoEscenario, clave).setOrigin(0, 0);
-        // Coloco la capa en su profundidad correspondiente
-        spriteFondo.setDepth(profundidadBase + indice);
-        // Escalo el patrón de textura de forma uniforme
-        spriteFondo.setTileScale(escala, escala);
-        // Guardo el sprite y sus parámetros de desplazamiento
-        capas.push({ sprite: spriteFondo, indice, factorCamara: factoresCamara[indice], escala, scrollAuto: 0 });
-    });
-    // Devuelvo el controlador con las capas y el método actualizar
+//========================================================================================
+//===================PARALLAX Y SCROLL CON TILESPRITE===================================
+//========================================================================================
+
+// Crea los 4 fondos con parallax según la cámara y scroll continuo en bg1 y bg3
+function parallaxNivel(escena, ancho, alto) {
+    //====================================================================
+    //======================= FONDOS TILESPRITE ==========================
+    //====================================================================
+
+    // Creo los 4 fondos detrás del nivel
+    var bg1 = escena.add.tileSprite(0, 0, ancho, alto, 'bg1').setOrigin(0, 0).setDepth(-10);
+    var bg2 = escena.add.tileSprite(0, 0, ancho, alto, 'bg2').setOrigin(0, 0).setDepth(-9);
+    var bg3 = escena.add.tileSprite(0, 0, ancho, alto, 'bg3').setOrigin(0, 0).setDepth(-8);
+    var bg4 = escena.add.tileSprite(0, 0, ancho, alto, 'bg4').setOrigin(0, 0).setDepth(-7);
+
+    //====================================================================
+    //=================== PARÁMETROS DE PARALLAX Y SCROLL ================
+    //====================================================================
+
+    // Factor de parallax ligado a la cámara para cada fondo
+    var parallaxBg1 = 0;
+    var parallaxBg2 = -0.9;
+    var parallaxBg3 = -0.01;
+    var parallaxBg4 = -1.1;
+
+    // Velocidad de scroll continuo para bg1 y bg3
+    var scrollBg1 = -0.3;
+    var scrollBg3 = -0.4;
+
+    // Acumuladores del scroll continuo
+    var avanceScrollBg1 = 1;
+    var avanceScrollBg3 = 2;
+
+    //====================================================================
+    //=================== ACTUALIZACIÓN POR FOTOGRAMA ====================
+    //====================================================================
+
+    // Devuelvo actualizar() para ejecutar en cada fotograma
     return {
-        // Expongo el array de capas
-        capas,
-        // Actualizo el desplazamiento de cada capa en cada fotograma
-        actualizar(delta) {
-            // Leo el desplazamiento horizontal actual de la cámara
-            const camaraX = escena.cameras.main.scrollX;
-            // Normalizo delta respecto a 60 FPS
-            const factorTiempo = delta / 16.666;
-            // Recorro todas las capas para actualizar tilePositionX
-            capas.forEach((capa) => {
-                // Calculo el desplazamiento por movimiento de cámara
-                const desplazamientoCamara = (camaraX * capa.factorCamara) / capa.escala;
-                // Si es la capa 0, sumo su scroll automático propio
-                if (capa.indice === 0) {
-                    // Acumulo el avance automático de bg1
-                    capa.scrollAuto += (velocidadScrollBg1 * factorTiempo) / capa.escala;
-                    // Aplico cámara más scroll automático en X
-                    capa.sprite.tilePositionX = desplazamientoCamara + capa.scrollAuto;
-                // Si es la capa 2, sumo su scroll automático propio
-                } else if (capa.indice === 2) {
-                    // Acumulo el avance automático de bg3
-                    capa.scrollAuto += (velocidadScrollBg3 * factorTiempo) / capa.escala;
-                    // Aplico cámara más scroll automático en X
-                    capa.sprite.tilePositionX = desplazamientoCamara + capa.scrollAuto;
-                // Para las demás capas, aplico solo el movimiento de cámara
-                } else {
-                    // Aplico el desplazamiento de cámara en X
-                    capa.sprite.tilePositionX = desplazamientoCamara;
-                }
-            });
+        actualizar: function () {
+            // Leo el desplazamiento horizontal de la cámara
+            var camaraX = escena.cameras.main.scrollX;
+
+            // Avanzo el scroll continuo de bg1 y bg3
+            avanceScrollBg1 -= scrollBg1;
+            avanceScrollBg3 -= scrollBg3;
+
+            // Actualizo la posición horizontal de cada fondo
+            bg1.tilePositionX = (camaraX * parallaxBg1) + avanceScrollBg1;
+            bg2.tilePositionX = camaraX * parallaxBg2;
+            bg3.tilePositionX = (camaraX * parallaxBg3) + avanceScrollBg3;
+            bg4.tilePositionX = camaraX * parallaxBg4;
         }
     };
 }

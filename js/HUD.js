@@ -2,73 +2,68 @@
 //=========================== HUD DE ÁUREAS Y ESTADO ===================================
 //========================================================================================
 
-// Define la clase HUD para mostrar y actualizar el contador de áureas en pantalla
+// Defino la clase HUD para mostrar las áureas en pantalla
 class HUD {
-    // Inicializa el HUD con la escena, total de áureas y posición deseada en pantalla
-    constructor(escena, totalAureas = 0, pantallaX = 20, pantallaY = 64) {
-        //====================================================================
-        //=========================== CONFIGURACIÓN ==========================
-        //====================================================================
+    //====================================================================
+    //=========================== CONFIGURACIÓN ==========================
+    //====================================================================
 
-        // Guarda la referencia a la escena para crear elementos de interfaz
+    // Recibo la escena, el total de áureas y la posición (x, y)
+    constructor(escena, totalAureas, x, y) {
+        // Guardo la referencia a la escena
         this.escena = escena;
-        // Guarda la cantidad total de áureas del nivel (0 muestra solo las recogidas)
+        // Guardo el total de áureas del nivel
         this.totalAureas = totalAureas;
-        // Inicializa el contador de áureas recogidas a cero
+        // Inicio el contador de áureas en 0
         this.aureas = 0;
 
-        //====================================================================
-        //======================= ELEMENTOS VISUALES =========================
-        //====================================================================
+        //================================================================
+        //======================= ELEMENTOS VISUALES =====================
+        //================================================================
 
-        // Obtiene la cámara principal de la escena
-        const cam = this.escena.cameras.main;
-        // Obtiene el factor de zoom actual o 1 por defecto
-        const zoom = cam.zoom || 1;
-        // Calcula el centro horizontal y vertical de la cámara
-        const centroX = cam.width / 2;
-        const centroY = cam.height / 2;
-
-        // Convierte la posición en pantalla a coordenadas compatibles con scrollFactor(0) y zoom
-        const textoX = centroX + (pantallaX - centroX) / zoom;
-        const textoY = centroY + (pantallaY - centroY) / zoom;
-
-        // Crea el texto del contador de áureas fijo a cámara y por encima del nivel
-        this.textoAureas = escena.add.text(textoX, textoY, this.formatearTexto(), {
-            fontFamily: 'monospace',
-            fontSize: '28px',
-            color: '#fff3a1',
-            stroke: '#000000',
-            strokeThickness: 5
-        })
-            .setOrigin(0, 0.5)
-            .setScale(1 / zoom)
-            .setScrollFactor(0)
-            .setDepth(100);
+        // Creo el texto fijo a la cámara por encima del nivel
+        this.textoAureas = escena.add.text(x, y, this.formatearTexto(), {
+            fontFamily: 'monospace', // Fuente monoespaciada
+            fontSize: '28px', // Tamaño de texto
+            color: '#fff3a1', // Color del texto
+            stroke: '#000000', // Color del borde
+            strokeThickness: 5 // Grosor del borde
+        });
+        // Coloco el origen a la izquierda y centrado en vertical
+        this.textoAureas.setOrigin(0, 0.5);
+        // Fijo el texto a la cámara
+        this.textoAureas.setScrollFactor(0);
+        // Pongo el texto por delante de los elementos del nivel
+        this.textoAureas.setDepth(100);
     }
 
-    //========================================================================
-    //=========================== LÓGICA DE ÁUREAS ===========================
-    //========================================================================
+    //====================================================================
+    //=========================== LÓGICA DE ÁUREAS =======================
+    //====================================================================
 
-    // Devuelve el texto formateado con o sin el total de áureas del nivel
+    // Formatea el texto con o sin el total de áureas
     formatearTexto() {
-        return this.totalAureas > 0 ? `${this.aureas}/${this.totalAureas}` : `${this.aureas}`;
+        // Si hay total mayor que 0, devuelvo recogidas/total
+        if (this.totalAureas > 0) {
+            return this.aureas + '/' + this.totalAureas;
+        }
+        // Si no hay total, devuelvo solo el número de áureas
+        return '' + this.aureas;
     }
 
-    // Suma áureas al contador actual y refresca el texto en pantalla
-    sumarAurea(cantidad = 1) {
-        // Incrementa el número de áureas recogidas
-        this.aureas += cantidad;
-        // Actualiza el contenido visual del texto
+    // Suma áureas al contador y actualiza el texto
+    sumarAurea(cantidad) {
+        // Sumo la cantidad indicada (o 1 por defecto)
+        this.aureas += (cantidad || 1);
+        // Actualizo el texto en pantalla
         this.textoAureas.setText(this.formatearTexto());
     }
 
-    // Reinicia el contador de áureas a cero y actualiza el texto en pantalla
+    // Reinicia el contador a 0 y actualiza el texto
     resetear() {
-        // Restablece el contador a cero
+        // Pongo las áureas a 0
         this.aureas = 0;
-        // Refresca el texto mostrado en el HUD
+        // Actualizo el texto en pantalla
         this.textoAureas.setText(this.formatearTexto());
     }
 }

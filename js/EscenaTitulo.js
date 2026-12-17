@@ -2,44 +2,88 @@
 //===================PANTALLA DE TÍTULO (ESCENATITULO)===================================
 //========================================================================================
 
-class EscenaTitulo extends Phaser.Scene {
-    // Declara la clase "EscenaTitulo" heredando de "Phaser.Scene"
-    constructor() {
-        // Registra la clave 'EscenaTitulo' para que EscenaCarga pueda llamarla
-        super({ key: 'EscenaTitulo' });
+var EscenaTitulo = new Phaser.Scene('EscenaTitulo');
+EscenaTitulo.create = function () {
+
+    //====================================================================================
+    //===================FONDO Y DIMENSIONES DEL JUEGO====================================
+    //====================================================================================
+
+    // Obtengo el ancho y el alto del juego desde la configuración del proyecto
+    var gameW = this.sys.game.config.width;
+    var gameH = this.sys.game.config.height;
+
+    // Si existe 'bg1' (cargado en EscenaCarga), lo uso de fondo; si no, dibujo un fondo oscuro
+    var bg;
+    if (this.textures.exists('bg1')) {
+        // Creo el sprite de fondo y lo hago interactivo para poder iniciar al hacer clic
+        bg = this.add.sprite(0, 0, 'bg1').setInteractive();
+        // Coloco el origen en la esquina superior izquierda y lo ajusto a 960x540
+        bg.setOrigin(0, 0);
+        bg.setDisplaySize(gameW, gameH);
+    } else {
+        // Dibujo un fondo de respaldo interactivo si la textura aún no está disponible
+        var bgFallback = this.add.graphics();
+        bgFallback.fillStyle(0x111827, 1);
+        bgFallback.fillRect(0, 0, gameW, gameH);
+        bg = this.add.zone(0, 0, gameW, gameH).setOrigin(0, 0).setInteractive();
     }
+    bg.depth = 0;
 
-    // Crea los elementos visuales y controles de la pantalla de título
-    create() {
-        // Guarda el ancho y el alto del lienzo
-        const ancho = this.scale.width;
-        const alto = this.scale.height;
+    //====================================================================================
+    //===================TÍTULO, CONTROLES Y CAJA DE INICIO===============================
+    //====================================================================================
 
-        // Título principal centrado arriba
-        this.add.text(ancho / 2, alto / 2 - 110, 'DREAM FLIGHT', {
-            fontSize: '48px',
-            color: '#ffffff'
-        }).setOrigin(0.5);
+    // Creo el título principal centrado en la parte superior
+    var titulo = this.add.text(gameW / 2, gameH / 2 - 115, 'DREAM FLIGHT', {
+        font: '48px Arial',
+        fill: '#ffffff'
+    });
+    // Centro el texto y lo coloco por encima del fondo
+    titulo.setOrigin(0.5, 0.5);
+    titulo.depth = 2;
 
-        // Instrucciones de controles centradas
-        this.add.text(ancho / 2, alto / 2 - 10, 'Controles:\nA / D : Correr izquierda / derecha\nSPACE : Volar', {
-            fontSize: '20px',
-            color: '#dddddd',
-            align: 'center'
-        }).setOrigin(0.5);
+    // Creo el bloque de controles centrado en la zona media
+    var controles = this.add.text(gameW / 2, gameH / 2 - 15, 'Controles:\nA / D : Correr izquierda / derecha\nSPACE : Volar', {
+        font: '20px Arial',
+        fill: '#dddddd',
+        align: 'center'
+    });
+    // Centro el texto de controles y lo mantengo visible sobre el fondo
+    controles.setOrigin(0.5, 0.5);
+    controles.depth = 2;
 
-        // Texto interactivo para iniciar la partida
-        const textoIniciar = this.add.text(ancho / 2, alto / 2 + 100, 'Pulsa ESPACIO o haz clic aquí para jugar', {
-            fontSize: '22px',
-            color: '#00d1ff'
-        })
-            .setOrigin(0.5)
-            .setInteractive();
+    // Creo el texto para iniciar la partida un poco más abajo
+    var textoIniciar = this.add.text(gameW / 2, gameH / 2 + 105, 'Pulsa ESPACIO o haz clic para jugar', {
+        font: '22px Arial',
+        fill: '#00d1ff'
+    });
+    // Centro el texto y lo pongo por encima de su recuadro semitransparente
+    textoIniciar.setOrigin(0.5, 0.5);
+    textoIniciar.depth = 2;
 
-        // Salta a 'EscenaNivel1' al hacer clic
-        textoIniciar.on('pointerdown', () => this.scene.start('EscenaNivel1'));
+    // Siguiendo el ejemplo del PDF, creo un rectángulo semitransparente detrás del texto de inicio
+    var textBg = this.add.graphics();
+    textBg.fillStyle(0x000000, 0.7);
+    textBg.fillRect(
+        gameW / 2 - textoIniciar.width / 2 - 12,
+        gameH / 2 + 105 - textoIniciar.height / 2 - 10,
+        textoIniciar.width + 24,
+        textoIniciar.height + 20
+    );
+    textBg.depth = 1;
 
-        // Salta a 'EscenaNivel1' al pulsar ESPACIO una vez
-        this.input.keyboard.once('keydown-SPACE', () => this.scene.start('EscenaNivel1'));
-    }
-}
+    //====================================================================================
+    //===================TRANSICIÓN A ESCENANIVEL1========================================
+    //====================================================================================
+
+    // Al hacer clic o tocar el fondo, paso directamente a la escena del nivel 1
+    bg.on('pointerdown', function () {
+        this.scene.start('EscenaNivel1');
+    }, this);
+
+    // También permito arrancar el nivel 1 pulsando la tecla ESPACIO una vez
+    this.input.keyboard.once('keydown-SPACE', function () {
+        this.scene.start('EscenaNivel1');
+    }, this);
+};

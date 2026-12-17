@@ -1,24 +1,39 @@
-// Defino la clase Pickups para crear recogibles desde Tiled y gestionarlos al tocarlos
+//========================================================================================
+//======================================== PICKUPS =======================================
+//========================================================================================
+
+// Defino la clase Pickups para crear recogibles desde Tiled y recogerlos al tocarlos
 class Pickups {
-    // Recibo escena, jugador, mapa, nombre de capa, animación, vuelo y hud
-    constructor(escena, jugador, map, nombreCapa, animKey, vuelo = null, hud = null) {
+    //====================================================================
+    //======================= GRUPO Y OBJETOS TILED ======================
+    //====================================================================
+
+    // Recibo escena, jugador, mapa, capa, animación, vuelo y hud
+    constructor(escena, jugador, map, nombreCapa, animKey, vuelo, hud) {
         // Guardo la referencia a la escena
         this.escena = escena;
-        // Creo el grupo físico sin gravedad ni desplazamiento al chocar
+
+        // Creo el grupo físico sin gravedad y sin desplazamiento al chocar
         this.grupo = escena.physics.add.group({ allowGravity: false, immovable: true });
-        // Obtengo la capa de objetos de pickups del mapa
-        const capa = map.getObjectLayer(nombreCapa);
-        // Recorro cada objeto colocado en Tiled
-        capa.objects.forEach((obj) => {
-            // Creo el sprite en las coordenadas de Tiled y reproduzco su animación
-            this.grupo.create(obj.x, obj.y, 'pickup').play(animKey);
-        });
-        // Detecto cuando el jugador toca un pickup
-        escena.physics.add.overlap(jugador, this.grupo, (lua, pickup) => {
-            // Recargo la energía de vuelo si existe el sistema
-            if (vuelo) vuelo.recargar();
-            // Sumo el pickup al contador si existe el HUD
-            if (hud) hud.sumarAurea();
+
+        // Recorro los objetos de la capa indicada en Tiled y creo cada pickup
+        var objetos = map.getObjectLayer(nombreCapa).objects;
+        for (var i = 0; i < objetos.length; i++) {
+            var obj = objetos[i];
+            var item = this.grupo.create(obj.x, obj.y, 'pickup');
+            item.play(animKey);
+        }
+
+        //================================================================
+        //======================= RECOGIDA CON JUGADOR ===================
+        //================================================================
+
+        // Detecto cuando Lua toca un pickup
+        escena.physics.add.overlap(jugador, this.grupo, function (lua, pickup) {
+            // Recargo la energía de vuelo
+            vuelo.recargar();
+            // Sumo 1 áurea en el HUD
+            hud.sumarAurea();
             // Destruyo el pickup recogido
             pickup.destroy();
         });

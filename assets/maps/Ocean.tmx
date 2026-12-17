@@ -4,7 +4,7 @@
   <export target="Ocean.json" format="json"/>
  </editorsettings>
  <tileset firstgid="1" name="atlas_ground" tilewidth="128" tileheight="128" tilecount="32" columns="8">
-  <image source="B:/Proyectos/IOC_cursos/1090 Realización de proyectos multimedia interactivos/EAF/ProyectoWeb/juego-dreamflight/assets/img/Ground/atlas_ground.png" width="1024" height="512"/>
+  <image source="../../../ProyectoWeb/juego-dreamflight/assets/img/Ground/atlas_ground.png" width="1024" height="512"/>
   <tile id="0">
    <objectgroup draworder="index" id="3">
     <object id="4" x="0" y="18" width="128" height="47"/>
@@ -109,7 +109,7 @@
   </tile>
  </tileset>
  <tileset firstgid="33" name="atlas_pickups" tilewidth="128" tileheight="128" tilecount="24" columns="12">
-  <image source="B:/Proyectos/IOC_cursos/1090 Realización de proyectos multimedia interactivos/EAF/ProyectoWeb/juego-dreamflight/assets/img/Pickups/atlas_pickups.png" width="1536" height="256"/>
+  <image source="../../../ProyectoWeb/juego-dreamflight/assets/img/Pickups/atlas_pickups.png" width="1536" height="256"/>
   <tile id="1">
    <animation>
     <frame tileid="1" duration="144"/>
@@ -166,7 +166,7 @@
   <tile id="23"/>
  </tileset>
  <tileset firstgid="57" name="jellyfish_Idle" tilewidth="128" tileheight="256" tilecount="9" columns="9">
-  <image source="B:/Proyectos/IOC_cursos/1090 Realización de proyectos multimedia interactivos/EAF/ProyectoWeb/juego-dreamflight/assets/img/Enemies/Enemies.png" width="1152" height="256"/>
+  <image source="../../../ProyectoWeb/juego-dreamflight/assets/img/Enemies/Enemies.png" width="1152" height="256"/>
   <tile id="0">
    <animation>
     <frame tileid="0" duration="144"/>
@@ -182,7 +182,7 @@
   </tile>
  </tileset>
  <tileset firstgid="66" name="checkpoint_spritesheet" tilewidth="256" tileheight="256" tilecount="36" columns="6">
-  <image source="B:/Proyectos/IOC_cursos/1090 Realización de proyectos multimedia interactivos/EAF/ProyectoWeb/juego-dreamflight/assets/img/Checkpoint/checkpoint_spritesheet.png" width="1536" height="1536"/>
+  <image source="../../../ProyectoWeb/juego-dreamflight/assets/img/Checkpoint/checkpoint_spritesheet.png" width="1536" height="1536"/>
   <tile id="0">
    <animation>
     <frame tileid="0" duration="144"/>
@@ -229,7 +229,7 @@
   </tile>
  </tileset>
  <tileset firstgid="102" name="Sea_spritesheet" tilewidth="256" tileheight="256" tilecount="16" columns="8">
-  <image source="B:/Proyectos/IOC_cursos/1090 Realización de proyectos multimedia interactivos/EAF/ProyectoWeb/juego-dreamflight/assets/img/Waves/waves_spritesheet.png" width="2048" height="512"/>
+  <image source="../../../ProyectoWeb/juego-dreamflight/assets/img/Waves/waves_spritesheet.png" width="2048" height="512"/>
   <tile id="0">
    <animation>
     <frame tileid="0" duration="144"/>
@@ -254,16 +254,16 @@
  <group id="6" name="background">
   <imagelayer id="12" name="Capa de Imagen 5" repeatx="1"/>
   <imagelayer id="5" name="bg1" repeatx="1">
-   <image source="B:/Proyectos/IOC_cursos/1090 Realización de proyectos multimedia interactivos/EAF/ProyectoWeb/juego-dreamflight/assets/img/BG/bg1.png" width="2880" height="1620"/>
+   <image source="../../../ProyectoWeb/juego-dreamflight/assets/img/BG/bg1.png" width="2880" height="1620"/>
   </imagelayer>
   <imagelayer id="2" name="bg2" repeatx="1">
-   <image source="B:/Proyectos/IOC_cursos/1090 Realización de proyectos multimedia interactivos/EAF/ProyectoWeb/juego-dreamflight/assets/img/BG/bg2.png" width="2880" height="1620"/>
+   <image source="../../../ProyectoWeb/juego-dreamflight/assets/img/BG/bg2.png" width="2880" height="1620"/>
   </imagelayer>
   <imagelayer id="3" name="bg3" repeatx="1">
-   <image source="B:/Proyectos/IOC_cursos/1090 Realización de proyectos multimedia interactivos/EAF/ProyectoWeb/juego-dreamflight/assets/img/BG/bg3.png" width="2880" height="1620"/>
+   <image source="../../../ProyectoWeb/juego-dreamflight/assets/img/BG/bg3.png" width="2880" height="1620"/>
   </imagelayer>
   <imagelayer id="4" name="bg4" repeatx="1">
-   <image source="B:/Proyectos/IOC_cursos/1090 Realización de proyectos multimedia interactivos/EAF/ProyectoWeb/juego-dreamflight/assets/img/BG/bg4.png" width="2880" height="1620"/>
+   <image source="../../../ProyectoWeb/juego-dreamflight/assets/img/BG/bg4.png" width="2880" height="1620"/>
   </imagelayer>
  </group>
  <layer id="1" name="atlas_ground" width="150" height="12">
@@ -377,13 +377,10 @@
   <object id="91" gid="57" x="16896" y="1408" width="128" height="256"/>
   <object id="94" gid="57" x="16640" y="1408" width="128" height="256"/>
   <object id="95" gid="57" x="16384" y="1024" width="128" height="256"/>
-  <object id="96" gid="57" x="16896" y="768" width="128" height="256"/>
   <object id="97" gid="57" x="15744" y="384" width="128" height="256"/>
   <object id="98" gid="57" x="17024" y="1152" width="128" height="256"/>
   <object id="99" gid="57" x="16768" y="384" width="128" height="256"/>
-  <object id="100" gid="57" x="16640" y="640" width="128" height="256"/>
   <object id="101" gid="57" x="16512" y="512" width="128" height="256"/>
-  <object id="102" gid="57" x="16384" y="256" width="128" height="256"/>
   <object id="103" gid="57" x="4608" y="768" width="128" height="256"/>
   <object id="104" gid="57" x="5632" y="512" width="128" height="256"/>
   <object id="105" gid="57" x="3072" y="768" width="128" height="256"/>
@@ -467,7 +464,7 @@
  <objectgroup id="10" name="win" offsetx="-512" offsety="-128">
   <object id="110" name="win" gid="45" x="19456" y="768" width="128" height="128"/>
  </objectgroup>
- <objectgroup id="11" name="checkpoint">
+ <objectgroup id="11" name="checkpoints">
   <object id="115" name="checkpoint3" gid="84" x="6400" y="640" width="256" height="256"/>
   <object id="116" name="checkpoint2" gid="84" x="10752" y="768" width="128" height="128"/>
   <object id="118" name="checkpoint1" gid="84" x="15488" y="1280" width="256" height="256"/>

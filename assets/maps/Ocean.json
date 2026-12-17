@@ -18,7 +18,7 @@
                 }, 
                 {
                  "id":5,
-                 "image":"B:\/Proyectos\/IOC_cursos\/1090 Realizaci\u00f3n de proyectos multimedia interactivos\/EAF\/ProyectoWeb\/juego-dreamflight\/assets\/img\/BG\/bg1.png",
+                 "image":"..\/..\/..\/ProyectoWeb\/juego-dreamflight\/assets\/img\/BG\/bg1.png",
                  "imageheight":1620,
                  "imagewidth":2880,
                  "name":"bg1",
@@ -31,7 +31,7 @@
                 }, 
                 {
                  "id":2,
-                 "image":"B:\/Proyectos\/IOC_cursos\/1090 Realizaci\u00f3n de proyectos multimedia interactivos\/EAF\/ProyectoWeb\/juego-dreamflight\/assets\/img\/BG\/bg2.png",
+                 "image":"..\/..\/..\/ProyectoWeb\/juego-dreamflight\/assets\/img\/BG\/bg2.png",
                  "imageheight":1620,
                  "imagewidth":2880,
                  "name":"bg2",
@@ -44,7 +44,7 @@
                 }, 
                 {
                  "id":3,
-                 "image":"B:\/Proyectos\/IOC_cursos\/1090 Realizaci\u00f3n de proyectos multimedia interactivos\/EAF\/ProyectoWeb\/juego-dreamflight\/assets\/img\/BG\/bg3.png",
+                 "image":"..\/..\/..\/ProyectoWeb\/juego-dreamflight\/assets\/img\/BG\/bg3.png",
                  "imageheight":1620,
                  "imagewidth":2880,
                  "name":"bg3",
@@ -57,7 +57,7 @@
                 }, 
                 {
                  "id":4,
-                 "image":"B:\/Proyectos\/IOC_cursos\/1090 Realizaci\u00f3n de proyectos multimedia interactivos\/EAF\/ProyectoWeb\/juego-dreamflight\/assets\/img\/BG\/bg4.png",
+                 "image":"..\/..\/..\/ProyectoWeb\/juego-dreamflight\/assets\/img\/BG\/bg4.png",
                  "imageheight":1620,
                  "imagewidth":2880,
                  "name":"bg4",
@@ -1280,19 +1280,6 @@
                 {
                  "gid":57,
                  "height":256,
-                 "id":96,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":16896,
-                 "y":768
-                }, 
-                {
-                 "gid":57,
-                 "height":256,
                  "id":97,
                  "name":"",
                  "opacity":1,
@@ -1332,19 +1319,6 @@
                 {
                  "gid":57,
                  "height":256,
-                 "id":100,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":16640,
-                 "y":640
-                }, 
-                {
-                 "gid":57,
-                 "height":256,
                  "id":101,
                  "name":"",
                  "opacity":1,
@@ -1354,19 +1328,6 @@
                  "width":128,
                  "x":16512,
                  "y":512
-                }, 
-                {
-                 "gid":57,
-                 "height":256,
-                 "id":102,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":16384,
-                 "y":256
                 }, 
                 {
                  "gid":57,
@@ -2376,7 +2337,7 @@
         {
          "draworder":"topdown",
          "id":11,
-         "name":"checkpoint",
+         "name":"checkpoints",
          "objects":[
                 {
                  "gid":84,
@@ -2433,7 +2394,7 @@
         {
          "columns":8,
          "firstgid":1,
-         "image":"B:\/Proyectos\/IOC_cursos\/1090 Realizaci\u00f3n de proyectos multimedia interactivos\/EAF\/ProyectoWeb\/juego-dreamflight\/assets\/img\/Ground\/atlas_ground.png",
+         "image":"..\/..\/..\/ProyectoWeb\/juego-dreamflight\/assets\/img\/Ground\/atlas_ground.png",
          "imageheight":512,
          "imagewidth":1024,
          "margin":0,
@@ -2994,7 +2955,7 @@
         {
          "columns":12,
          "firstgid":33,
-         "image":"B:\/Proyectos\/IOC_cursos\/1090 Realizaci\u00f3n de proyectos multimedia interactivos\/EAF\/ProyectoWeb\/juego-dreamflight\/assets\/img\/Pickups\/atlas_pickups.png",
+         "image":"..\/..\/..\/ProyectoWeb\/juego-dreamflight\/assets\/img\/Pickups\/atlas_pickups.png",
          "imageheight":256,
          "imagewidth":1536,
          "margin":0,
@@ -3178,7 +3139,7 @@
         {
          "columns":9,
          "firstgid":57,
-         "image":"B:\/Proyectos\/IOC_cursos\/1090 Realizaci\u00f3n de proyectos multimedia interactivos\/EAF\/ProyectoWeb\/juego-dreamflight\/assets\/img\/Enemies\/Enemies.png",
+         "image":"..\/..\/..\/ProyectoWeb\/juego-dreamflight\/assets\/img\/Enemies\/Enemies.png",
          "imageheight":256,
          "imagewidth":1152,
          "margin":0,
@@ -3232,7 +3193,7 @@
         {
          "columns":6,
          "firstgid":66,
-         "image":"B:\/Proyectos\/IOC_cursos\/1090 Realizaci\u00f3n de proyectos multimedia interactivos\/EAF\/ProyectoWeb\/juego-dreamflight\/assets\/img\/Checkpoint\/checkpoint_spritesheet.png",
+         "image":"..\/..\/..\/ProyectoWeb\/juego-dreamflight\/assets\/img\/Checkpoint\/checkpoint_spritesheet.png",
          "imageheight":1536,
          "imagewidth":1536,
          "margin":0,
@@ -3398,7 +3359,7 @@
         {
          "columns":8,
          "firstgid":102,
-         "image":"B:\/Proyectos\/IOC_cursos\/1090 Realizaci\u00f3n de proyectos multimedia interactivos\/EAF\/ProyectoWeb\/juego-dreamflight\/assets\/img\/Waves\/waves_spritesheet.png",
+         "image":"..\/..\/..\/ProyectoWeb\/juego-dreamflight\/assets\/img\/Waves\/waves_spritesheet.png",
          "imageheight":512,
          "imagewidth":2048,
          "margin":0,
