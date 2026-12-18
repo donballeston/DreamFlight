@@ -1,9 +1,14 @@
-<!doctype html> 
-<html lang="en"> 
+<!doctype html>
+<html lang="en">
 
 <head>
     <meta charset="UTF-8" />
     <title>Dream Flight</title> <!-- Título de la pestaña del navegador -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    
     <script src="//cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.js"></script>
 
     <script src="js/Player.js"></script>
@@ -14,15 +19,22 @@
     <script src="js/Victoria.js"></script>
     <script src="js/Olas.js"></script>
     <script src="js/HUD.js"></script>
+    <script src="js/GestorVidas.js"></script>
+    <script src="js/GameOver.js"></script>
     <script src="js/Enemies.js"></script>
     <script src="js/EscenaCarga.js"></script>
     <script src="js/EscenaTitulo.js"></script>
     <script src="js/EscenaNivel1.js"></script>
 
-    <style type="text/css"> /* Estilos CSS internos */
-        
-        body {/* Cuerpo de la página */
+
+
+    <style type="text/css">
+        /* Estilos CSS internos */
+
+        body {
+            /* Cuerpo de la página */
             margin: 0; /* Elimina los márgenes por defecto del navegador */
+           
         }
     </style>
 </head>
@@ -44,7 +56,7 @@
                     debug: true // Oculta o muestra cajas de colisión
                 }
             },
-            scene: [EscenaCarga, EscenaTitulo, EscenaNivel1] // Lista de escenas; la primera del array arranca automáticamente
+            scene: [EscenaCarga, EscenaTitulo, EscenaNivel1, GameOver] // Lista de escenas; la primera del array arranca automáticamente
         };
 
         var game = new Phaser.Game(config); // Crea e inicia la instancia del juego con "config"

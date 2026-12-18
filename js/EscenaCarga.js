@@ -7,7 +7,7 @@ class EscenaCarga extends Phaser.Scene { // Creo la escena de carga heredando de
     }
 
     preload() { // Aquí se prepara la pantalla de carga y se cargan los archivos del juego
-        
+
         //================================================================================
         //===================DISEÑO DE LA ESCENA (BARRA Y TEXTOS)=========================
         //================================================================================
@@ -91,15 +91,22 @@ class EscenaCarga extends Phaser.Scene { // Creo la escena de carga heredando de
         // Hojas de sprites/atlas del personaje, checkpoints, pickups, enemigos y olas
         this.load.multiatlas('lua', 'assets/img/Player/LuaSpritesheet.json', 'assets/img/Player'); // Sprites de Lua
         this.load.atlas('checkpoint', 'assets/img/Checkpoint/checkpoint_spritesheet.png', 'assets/img/Checkpoint/checkpoint_spritesheet.json'); // Sprites de checkpoints
-        this.load.atlas('pickup', 'assets/img/Pickups/atlas_pickups.png', 'assets/img/Pickups/atlas_pickups.json'); // Sprites de pickups
+        this.load.atlas('pickupAura', 'assets/img/Pickups/pickupAura_spritesheet.png', 'assets/img/Pickups/pickupAura_spritesheet.json'); // Sprites de pickups
+        this.load.atlas('pickupWin', 'assets/img/Pickups/pickupWin_spritesheet.png', 'assets/img/Pickups/pickupWin_spritesheet.json'); // Sprites de pickups
         this.load.atlas('enemy', 'assets/img/Enemies/Enemies.png', 'assets/img/Enemies/Enemies.json'); // Sprites de enemigos
         this.load.atlas('waves', 'assets/img/Waves/waves_spritesheet.png', 'assets/img/Waves/waves_spritesheet.json'); // Sprites de olas
-
+        this.load.image('aura', 'assets/img/HUD/aura_icon.png')
+        this.load.image('corazon', 'assets/img/HUD/heart_icon.png')
         // Imagen de la barra de impulso de vuelo
-        this.load.image('barraVuelo', 'assets/img/vueloImpulso_bar.png'); // Imagen de la barra de vuelo
+        this.load.image('barraVuelo', 'assets/img/HUD/vueloImpulso_bar.png'); // Imagen de la barra de vuelo
     }
 
     create() { // Se ejecuta justo cuando acaba preload()
-        this.scene.start('EscenaTitulo'); // Pasa directamente a la pantalla de título
+        var escena = this;
+        document.fonts.load('20px "Press Start 2P"').then(function () {
+            escena.scene.start('EscenaTitulo');
+        }, function () {
+            escena.scene.start('EscenaTitulo');
+        });
     }
 }

@@ -1,69 +1,147 @@
 //========================================================================================
-//=========================== HUD DE ÁUREAS Y ESTADO ===================================
+//=========================== HUD DE ÁUREAS Y VIDAS =====================================
 //========================================================================================
 
-// Defino la clase HUD para mostrar las áureas en pantalla
+// Clase HUD para mostrar puntos con icono y corazones arriba a la izquierda
 class HUD {
-    //====================================================================
-    //=========================== CONFIGURACIÓN ==========================
-    //====================================================================
-
-    // Recibo la escena, el total de áureas y la posición (x, y)
-    constructor(escena, totalAureas, x, y) {
-        // Guardo la referencia a la escena
+    // Recibe la escena, el total de áureas, la posición (x, y) y el máximo de vidas
+    constructor(escena, totalAureas, x, y, maxVidas) {
+        // Guardo la escena
         this.escena = escena;
-        // Guardo el total de áureas del nivel
-        this.totalAureas = totalAureas;
-        // Inicio el contador de áureas en 0
+        // Total de áureas del nivel (empieza en 0 y luego Pickups pone el total real)
+        this.totalAureas = totalAureas || 0;
+        // Áureas recogidas hasta ahora
         this.aureas = 0;
 
+        // Posición base en pantalla
+        this.x = x || 20;
+        this.y = y || 20;
+
+        // Vidas máximas y vidas actuales
+        this.maxVidas = maxVidas || 5;
+        this.vidasActuales = this.maxVidas;
+
+        // Saco el zoom de la cámara para ajustar tamaños y posiciones igual que en VueloImpulso
+        var zoom = this.escena.cameras.main.zoom;
+        // Como los PNG son de 128x128 px, 0.25 los deja sobre los 32 px en pantalla
+        var escalaIcono = 0.25 / zoom;
+        var escalaTexto = 1 / zoom;
+
         //================================================================
-        //======================= ELEMENTOS VISUALES =====================
+        //=================== PUNTUACIÓN (ICONO + 12/66) =================
         //================================================================
 
-        // Creo el texto fijo a la cámara por encima del nivel
-        this.textoAureas = escena.add.text(x, y, this.formatearTexto(), {
-            fontFamily: 'monospace', // Fuente monoespaciada
-            fontSize: '28px', // Tamaño de texto
-            color: '#fff3a1', // Color del texto
-            stroke: '#000000', // Color del borde
-            strokeThickness: 5 // Grosor del borde
+        // Calculo la posición un poco más abajo de la barra de vuelo
+        var posPuntos = this.calcularPosicion(this.x, this.y + 45);
+
+        // Creo el icono de la áurea fijo en la cámara
+        this.iconoAura = escena.add.image(posPuntos.x, posPuntos.y, 'aura');
+        this.iconoAura.setOrigin(0, 0.5);
+        this.iconoAura.setScrollFactor(0);
+        this.iconoAura.setDepth(100);
+        this.iconoAura.setScale(escalaIcono);
+
+        // Calculo dónde empieza el texto justo a la derecha del icono de áurea
+        var textoX = posPuntos.x + this.iconoAura.displayWidth + (12 / zoom);
+
+        // Creo el texto de los puntos (por ejemplo 0/66)
+        this.textoAureas = escena.add.text(textoX, posPuntos.y, this.formatearTexto(), {
+            fontFamily: 'monospace',
+            fontSize: '28px',
+            color: '#fff3a1',
+            stroke: '#000000',
+            strokeThickness: 5
         });
-        // Coloco el origen a la izquierda y centrado en vertical
         this.textoAureas.setOrigin(0, 0.5);
-        // Fijo el texto a la cámara
         this.textoAureas.setScrollFactor(0);
-        // Pongo el texto por delante de los elementos del nivel
         this.textoAureas.setDepth(100);
-    }
+        this.textoAureas.setScale(escalaTexto);
 
-    //====================================================================
-    //=========================== LÓGICA DE ÁUREAS =======================
-    //====================================================================
+        //================================================================
+        //=================== 5 CORAZONES DE VIDA ========================
+        //================================================================
 
-    // Formatea el texto con o sin el total de áureas
-    formatearTexto() {
-        // Si hay total mayor que 0, devuelvo recogidas/total
-        if (this.totalAureas > 0) {
-            return this.aureas + '/' + this.totalAureas;
+        // Calculo la posición de la fila de corazones, debajo de los puntos
+        var posCorazones = this.calcularPosicion(this.x, this.y + 90);
+        // Ancho real de un corazón ya escalado más un pequeño hueco entre ellos
+        var anchoCorazon = 128 * escalaIcono;
+        var separacion = anchoCorazon + (8 / zoom);
+
+        // Guardo aquí los sprites de los corazones
+        this.corazones = [];
+
+        // Creo tantos corazones como vidas máximas (5)
+        for (var i = 0; i < this.maxVidas; i++) {
+            var corazonX = posCorazones.x + (i * separacion);
+            var corazon = escena.add.image(corazonX, posCorazones.y, 'corazon');
+            corazon.setOrigin(0, 0.5);
+            corazon.setScrollFactor(0);
+            corazon.setDepth(100);
+            corazon.setScale(escalaIcono);
+
+            // Meto el corazón en el array
+            this.corazones.push(corazon);
         }
-        // Si no hay total, devuelvo solo el número de áureas
-        return '' + this.aureas;
     }
 
-    // Suma áureas al contador y actualiza el texto
+    // Convierte coordenadas de pantalla a las de la cámara con zoom y scrollFactor(0)
+    calcularPosicion(pantallaX, pantallaY) {
+        var cam = this.escena.cameras.main;
+        var zoom = cam.zoom;
+        var centroX = cam.width / 2;
+        var centroY = cam.height / 2;
+
+        return {
+            x: centroX + (pantallaX - centroX) / zoom,
+            y: centroY + (pantallaY - centroY) / zoom
+        };
+    }
+
+    // Pone el total de pickups del nivel (el número de la derecha en 12/66)
+    setTotalAureas(total) {
+        this.totalAureas = total;
+        this.textoAureas.setText(this.formatearTexto());
+    }
+
+    // Devuelve el texto en formato recogidas/total (ej. 12/66)
+    formatearTexto() {
+        return this.aureas + '/' + this.totalAureas;
+    }
+
+    // Suma una áurea (o la cantidad que le pases) y actualiza el texto
     sumarAurea(cantidad) {
-        // Sumo la cantidad indicada (o 1 por defecto)
-        this.aureas += (cantidad || 1);
-        // Actualizo el texto en pantalla
+        if (!cantidad) {
+            cantidad = 1;
+        }
+        this.aureas = this.aureas + cantidad;
         this.textoAureas.setText(this.formatearTexto());
     }
 
-    // Reinicia el contador a 0 y actualiza el texto
+    // Reinicia las áureas a 0
     resetear() {
-        // Pongo las áureas a 0
         this.aureas = 0;
-        // Actualizo el texto en pantalla
         this.textoAureas.setText(this.formatearTexto());
+    }
+
+    // Muestra solo los corazones que corresponden a las vidas que quedan
+    actualizarVidas(vidasRestantes) {
+        // Evito números negativos o mayores que el máximo
+        if (vidasRestantes < 0) {
+            vidasRestantes = 0;
+        }
+        if (vidasRestantes > this.maxVidas) {
+            vidasRestantes = this.maxVidas;
+        }
+
+        this.vidasActuales = vidasRestantes;
+
+        // Recorro los corazones: si su posición es menor que las vidas que quedan, se ve; si no, se oculta
+        for (var i = 0; i < this.corazones.length; i++) {
+            if (i < this.vidasActuales) {
+                this.corazones[i].setVisible(true);
+            } else {
+                this.corazones[i].setVisible(false);
+            }
+        }
     }
 }

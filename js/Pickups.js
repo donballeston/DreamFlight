@@ -2,40 +2,49 @@
 //======================================== PICKUPS =======================================
 //========================================================================================
 
-// Defino la clase Pickups para crear recogibles desde Tiled y recogerlos al tocarlos
+// Clase Pickups para crear las áureas desde Tiled y recogerlas
 class Pickups {
-    //====================================================================
-    //======================= GRUPO Y OBJETOS TILED ======================
-    //====================================================================
-
-    // Recibo escena, jugador, mapa, capa, animación, vuelo y hud
-    constructor(escena, jugador, map, nombreCapa, animKey, vuelo, hud) {
-        // Guardo la referencia a la escena
+    // Recibe escena, jugador, mapa, capa, animación, vuelo, hud y victoria
+    constructor(escena, jugador, map, nombreCapa, animKey, vuelo, hud, victoria) {
+        // Guardo la escena
         this.escena = escena;
 
-        // Creo el grupo físico sin gravedad y sin desplazamiento al chocar
+        // Creo el grupo sin gravedad y sin que se muevan al chocar
         this.grupo = escena.physics.add.group({ allowGravity: false, immovable: true });
 
-        // Recorro los objetos de la capa indicada en Tiled y creo cada pickup
-        var objetos = map.getObjectLayer(nombreCapa).objects;
+        // Busco los objetos de la capa en Tiled
+        var capa = map.getObjectLayer(nombreCapa);
+        var objetos = capa.objects;
+
+        // Paso al HUD el total de auras del nivel
+        if (hud) {
+            hud.setTotalAureas(objetos.length);
+        }
+
+        // Creo cada pickup/aura en su sitio y reproduzco su animación
         for (var i = 0; i < objetos.length; i++) {
             var obj = objetos[i];
-            var item = this.grupo.create(obj.x, obj.y, 'pickup');
+            var item = this.grupo.create(obj.x, obj.y, 'pickupAura');
             item.play(animKey);
         }
 
-        //================================================================
-        //======================= RECOGIDA CON JUGADOR ===================
-        //================================================================
-
-        // Detecto cuando Lua toca un pickup
-        escena.physics.add.overlap(jugador, this.grupo, function (lua, pickup) {
-            // Recargo la energía de vuelo
+        // Cuando Lua toca un Aura
+        escena.physics.add.overlap(jugador, this.grupo, function (lua, pickupAura) {
+            // Recargo vuelo
             vuelo.recargar();
-            // Sumo 1 áurea en el HUD
-            hud.sumarAurea();
-            // Destruyo el pickup recogido
-            pickup.destroy();
+
+            // Sumo 1 punto en el HUD
+            hud.sumarAurea(1);
+
+            // Borro el pickup recogido
+            pickupAura.destroy();
+
+            // Si ya se han recogido todos, desbloqueo la meta
+            if (hud.totalAureas > 0 && hud.aureas >= hud.totalAureas) {
+                if (victoria) {
+                    victoria.desbloquear();
+                }
+            }
         });
     }
 }

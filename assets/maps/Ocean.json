@@ -1416,7 +1416,7 @@
         {
          "draworder":"topdown",
          "id":8,
-         "name":"pickups",
+         "name":"pickupAura",
          "objects":[
                 {
                  "gid":33,
@@ -2311,20 +2311,20 @@
         {
          "draworder":"topdown",
          "id":10,
-         "name":"win",
+         "name":"pickupWin",
          "objects":[
                 {
-                 "gid":45,
-                 "height":128,
-                 "id":110,
-                 "name":"win",
+                 "gid":118,
+                 "height":256,
+                 "id":225,
+                 "name":"pickupWin",
                  "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":128,
-                 "x":19456,
-                 "y":768
+                 "width":256,
+                 "x":19328,
+                 "y":512
                 }],
          "offsetx":-512,
          "offsety":-128,
@@ -2385,7 +2385,7 @@
          "y":0
         }],
  "nextlayerid":16,
- "nextobjectid":225,
+ "nextobjectid":226,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",
@@ -2955,11 +2955,11 @@
         {
          "columns":12,
          "firstgid":33,
-         "image":"..\/..\/..\/ProyectoWeb\/juego-dreamflight\/assets\/img\/Pickups\/atlas_pickups.png",
-         "imageheight":256,
+         "image":"..\/img\/Pickups\/pickupAura_spritesheet.png",
+         "imageheight":128,
          "imagewidth":1536,
          "margin":0,
-         "name":"atlas_pickups",
+         "name":"pickup_aura",
          "spacing":0,
          "tilecount":24,
          "tileheight":128,
@@ -3050,55 +3050,6 @@
                  "id":11
                 }, 
                 {
-                 "animation":[
-                        {
-                         "duration":144,
-                         "tileid":12
-                        }, 
-                        {
-                         "duration":144,
-                         "tileid":13
-                        }, 
-                        {
-                         "duration":144,
-                         "tileid":14
-                        }, 
-                        {
-                         "duration":144,
-                         "tileid":15
-                        }, 
-                        {
-                         "duration":144,
-                         "tileid":16
-                        }, 
-                        {
-                         "duration":144,
-                         "tileid":17
-                        }, 
-                        {
-                         "duration":144,
-                         "tileid":18
-                        }, 
-                        {
-                         "duration":144,
-                         "tileid":19
-                        }, 
-                        {
-                         "duration":144,
-                         "tileid":20
-                        }, 
-                        {
-                         "duration":144,
-                         "tileid":21
-                        }, 
-                        {
-                         "duration":144,
-                         "tileid":22
-                        }, 
-                        {
-                         "duration":144,
-                         "tileid":23
-                        }],
                  "id":12
                 }, 
                 {
@@ -3433,6 +3384,72 @@
                         {
                          "duration":144,
                          "tileid":15
+                        }],
+                 "id":0
+                }],
+         "tilewidth":256
+        }, 
+        {
+         "columns":6,
+         "firstgid":118,
+         "image":"..\/img\/Pickups\/pickupWin_spritesheet.png",
+         "imageheight":512,
+         "imagewidth":1536,
+         "margin":0,
+         "name":"pickup_win",
+         "spacing":0,
+         "tilecount":12,
+         "tileheight":256,
+         "tiles":[
+                {
+                 "animation":[
+                        {
+                         "duration":144,
+                         "tileid":0
+                        }, 
+                        {
+                         "duration":144,
+                         "tileid":1
+                        }, 
+                        {
+                         "duration":144,
+                         "tileid":2
+                        }, 
+                        {
+                         "duration":144,
+                         "tileid":3
+                        }, 
+                        {
+                         "duration":144,
+                         "tileid":4
+                        }, 
+                        {
+                         "duration":144,
+                         "tileid":5
+                        }, 
+                        {
+                         "duration":144,
+                         "tileid":6
+                        }, 
+                        {
+                         "duration":144,
+                         "tileid":7
+                        }, 
+                        {
+                         "duration":144,
+                         "tileid":8
+                        }, 
+                        {
+                         "duration":144,
+                         "tileid":9
+                        }, 
+                        {
+                         "duration":144,
+                         "tileid":10
+                        }, 
+                        {
+                         "duration":144,
+                         "tileid":11
                         }],
                  "id":0
                 }],

@@ -82,7 +82,10 @@ class EscenaNivel1 extends Phaser.Scene {
 
             var localTileId = tile.index - tilesetGround.firstgid;
             var datosTile = tileData[localTileId];
-            var objetos = (datosTile && datosTile.objectgroup) ? datosTile.objectgroup.objects : [];
+            var objetos = [];
+            if (datosTile && datosTile.objectgroup && datosTile.objectgroup.objects) {
+                objetos = datosTile.objectgroup.objects;
+            }
 
             for (var j = 0; j < objetos.length; j++) {
                 var obj = objetos[j];
@@ -102,22 +105,31 @@ class EscenaNivel1 extends Phaser.Scene {
         this.physics.add.collider(this.lua, hitboxesTiled);
 
         //================================================================================
-        //===================PARTE 6: HUD (IMPULSO Y ÁUREAS)==============================
+        //===================PARTE 6: HUD (IMPULSO, ÁUREAS Y VIDAS)=======================
         //================================================================================
 
-        // Creo la barra de impulso y el HUD de áureas
+        // Barra de impulso arriba, puntos en medio y 5 corazones abajo
         this.impulso = new VueloImpulso(this, this.lua, 1000, 1500, 20, 20);
-        this.hud = new HUD(this, 0, 20, 68);
+        this.hud = new HUD(this, 0, 20, 20, 5);
+
+        // Gestor de vidas conectado al HUD
+        this.gestorVidas = new GestorVidas(
+            this,
+            this.lua,
+            this.spawnCheckpoints,
+            5,
+            this.hud
+        );
 
         //================================================================================
-        //===================PARTE 7: ÁUREAS (PICKUPS) DESDE TILED========================
+        //===================PARTE 7: ÁUREAS (PICKUPS) Y VICTORIA=========================
         //================================================================================
 
-        // Creo la animación y los pickups desde Tiled
+        // Animación de las áureas (frames 0 a 11) usando el atlas 'pickupAura'
         this.anims.create({
-            key: 'pickup_anim',
-            frames: this.anims.generateFrameNames('pickup', {
-                prefix: 'atlas_pickups-',
+            key: 'pickupAura',
+            frames: this.anims.generateFrameNames('pickupAura', {
+                prefix: 'pickup_aura',
                 suffix: '.png',
                 start: 0,
                 end: 11
@@ -125,7 +137,36 @@ class EscenaNivel1 extends Phaser.Scene {
             frameRate: 10,
             repeat: -1
         });
-        this.pickups = new Pickups(this, this.lua, map, 'pickups', 'pickup_anim', this.impulso, this.hud);
+
+        // Animación de la meta final (frames 0 a 11) usando el atlas 'pickupWin'
+        this.anims.create({
+            key: 'pickupWin',
+            frames: this.anims.generateFrameNames('pickupWin', {
+                prefix: 'pickup_win',
+                suffix: '.png',
+                start: 0,
+                end: 11
+            }),
+            frameRate: 10,
+            repeat: -1
+        });
+
+        // Creo la meta desde la capa "pickupWin" (no sale ni se activa hasta coger todas las áureas)
+        this.victoria = new Victoria(this, this.lua, map, 'pickupWin', 'win', function (props) {
+            console.log('¡Victoria! Pasa al siguiente sueño', props);
+        });
+
+        // Creo los pickups desde la capa "pickupAura" y les paso el HUD y la victoria
+        this.pickups = new Pickups(
+            this,
+            this.lua,
+            map,
+            'pickupAura',
+            'pickupAura',
+            this.impulso,
+            this.hud,
+            this.victoria
+        );
 
         //================================================================================
         //===================PARTE 8: ENEMIGOS DESDE TILED=================================
@@ -143,16 +184,14 @@ class EscenaNivel1 extends Phaser.Scene {
             frameRate: 10,
             repeat: -1
         });
-        this.enemies = new Enemies(this, this.lua, map, 'enemies', 'enemy_anim', this.spawnCheckpoints);
-
-        //================================================================================
-        //===================PARTE 9: PUNTO DE VICTORIA DESDE TILED=======================
-        //================================================================================
-
-        // Creo la zona de victoria desde Tiled
-        this.victoria = new Victoria(this, this.lua, map, 'win', 'win', function (props) {
-            console.log('¡Victoria! Pasa al siguiente sueño', props);
-        });
+        this.enemies = new Enemies(
+            this,
+            this.lua,
+            map,
+            'enemies',
+            'enemy_anim',
+            this.gestorVidas
+        );
 
         //================================================================================
         //===================PARTE 10: OLAS DECORATIVAS DESDE TILED=======================
@@ -183,9 +222,9 @@ class EscenaNivel1 extends Phaser.Scene {
         //===================PARTE 3: LÍMITES Y ENEMIGOS==================================
         //================================================================================
 
-        // Si Lua cae por debajo del límite inferior, reaparece
+        // Si Lua cae por debajo del límite inferior, cuenta como una muerte
         if (this.lua.body.top > this.physics.world.bounds.bottom) {
-            this.spawnCheckpoints.respawn(this.lua);
+            this.gestorVidas.recibirMuerte(this.lua);
         }
 
         // Actualizo patrulla de enemigos

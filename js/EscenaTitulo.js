@@ -36,7 +36,8 @@ EscenaTitulo.create = function () {
 
     // Creo el título principal centrado en la parte superior
     var titulo = this.add.text(gameW / 2, gameH / 2 - 115, 'DREAM FLIGHT', {
-        font: '48px Arial',
+        fontFamily: '"Press Start 2P", monospace',
+        fontSize: "64px",
         fill: '#ffffff'
     });
     // Centro el texto y lo coloco por encima del fondo
@@ -44,14 +45,25 @@ EscenaTitulo.create = function () {
     titulo.depth = 2;
 
     // Creo el bloque de controles centrado en la zona media
-    var controles = this.add.text(gameW / 2, gameH / 2 - 15, 'Controles:\nA / D : Correr izquierda / derecha\nSPACE : Volar', {
-        font: '20px Arial',
+    var controles = this.add.text(gameW / 2, gameH / 2 - 15, 'Controles:\n\nIzquierda: A\nDerecha: D\nVolar: SPACE', {
+        fontFamily: '"Press Start 2P", monospace',
+        fontSize: '12px',
         fill: '#dddddd',
         align: 'center'
     });
     // Centro el texto de controles y lo mantengo visible sobre el fondo
-    controles.setOrigin(0.5, 0.5);
+    controles.setOrigin(-1.5, 0.5);
     controles.depth = 2;
+
+    var mision = this.add.text(gameW / 2, gameH / 2 -15, 'Pasa por todas las Auras\n para pasar a otro sueño',{
+        fontFamily: '"Press Start 2P", monospace',
+        fontSize: '12px',
+        fill: '#eaff00',
+        align: 'left'
+    });
+
+    mision.setOrigin(1.5, 0.5);
+    mision.depth = 2
 
     // Creo el texto para iniciar la partida un poco más abajo
     var textoIniciar = this.add.text(gameW / 2, gameH / 2 + 105, 'Pulsa ESPACIO o haz clic para jugar', {
@@ -62,7 +74,7 @@ EscenaTitulo.create = function () {
     textoIniciar.setOrigin(0.5, 0.5);
     textoIniciar.depth = 2;
 
-    // Siguiendo el ejemplo del PDF, creo un rectángulo semitransparente detrás del texto de inicio
+    // Creo un rectángulo semitransparente detrás del texto de inicio
     var textBg = this.add.graphics();
     textBg.fillStyle(0x000000, 0.7);
     textBg.fillRect(
@@ -71,7 +83,32 @@ EscenaTitulo.create = function () {
         textoIniciar.width + 24,
         textoIniciar.height + 20
     );
-    textBg.depth = 1;
+
+// Aseguro que exista la animación 'fly' del multiatlas 'lua'
+    if (!this.anims.exists('fly')) {
+        var framesFly = this.anims.generateFrameNames('lua', {
+            start: 0,
+            end: 8,
+            prefix: 'Lua_fly-',
+            suffix: '.png'
+        });
+
+        this.anims.create({
+            key: 'fly',
+            frames: framesFly,
+            frameRate: 10,
+            repeat: -1
+        });
+    }
+
+    // Coloco a Lua volando en el centro (ajusta 'y' si choca con los textos)
+    var luaVuelo = this.add.sprite(gameW / 2, gameH / 2 + 35, 'lua', 'Lua_fly-0.png');
+    luaVuelo.setOrigin(0.5, 0.5);
+    luaVuelo.depth = 3;
+    luaVuelo.play('fly');
+
+
+    
 
     //====================================================================================
     //===================TRANSICIÓN A ESCENANIVEL1========================================

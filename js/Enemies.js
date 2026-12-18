@@ -1,11 +1,20 @@
 class Enemies {
-    constructor(escena, jugador, map, nombreCapaEnemigos, animKey, spawn, velocidadImpulso = 600, velocidadPlaneo = 35) {
+    constructor(escena, jugador, map, nombreCapaEnemigos, animKey, gestorVidas, velocidadImpulso = 600, velocidadPlaneo = 35) {
+
         //====================================================================
         //======================== GRUPO Y CAPA TILED ========================
         //====================================================================
 
         // Guardamos la referencia a la escena para acceder a físicas, mundo y colisiones
         this.escena = escena;
+
+        // Contador de muertes de Lua
+        this.muertes = 0;
+
+        // Evita contar varias muertes por un mismo contacto
+        this.invulnerable = false;
+
+
 
         // Velocidad durante el golpe de bombeo (en px/s) y durante el planeo suave entre bombeos
         this.velocidadImpulso = velocidadImpulso;
@@ -76,7 +85,8 @@ class Enemies {
 
         // Si Lua toca una medusa, reaparece en el spawn o último checkpoint activo
         this.escena.physics.add.overlap(jugador, this.grupo, (lua, enemy) => {
-            if (spawn) spawn.respawn(lua);
+            // Comunico el impacto al gestor de vidas
+            gestorVidas.recibirMuerte(lua);
         });
     }
 
