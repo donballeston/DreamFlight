@@ -109,7 +109,7 @@ class EscenaNivel1 extends Phaser.Scene {
         //================================================================================
 
         // Barra de impulso arriba, puntos en medio y 5 corazones abajo
-        this.impulso = new VueloImpulso(this, this.lua, 1000, 1500, 20, 20);
+        this.impulso = new VueloImpulso(this, this.lua, 2000, 1500, 20, 20);
         this.hud = new HUD(this, 0, 20, 20, 5);
 
         // Gestor de vidas conectado al HUD

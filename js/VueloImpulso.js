@@ -1,7 +1,7 @@
 // Defino la clase VueloImpulso para gestionar la energía de vuelo y su barra en pantalla
 class VueloImpulso {
     // Recibo escena, jugador, duraciones en ms y posición en pantalla
-    constructor(escena, jugador, duracionMs = 2000, recargaMs = 1500, pantallaX = 20, pantallaY = 20) {
+    constructor(escena, jugador, duracionMs = 1000, recargaMs = 1500, pantallaX = 20, pantallaY = 20) {
         // Guardo la referencia a la escena
         this.escena = escena;
         // Guardo la referencia al jugador
