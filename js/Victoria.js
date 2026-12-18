@@ -41,14 +41,6 @@ class Victoria {
                 this.propiedades[prop.name] = prop.value;
             }
         }
-
-        // Calculo centro inicial y activo la luz desde el principio
-        var ancho = this.objWin.width || 600;
-        var alto = this.objWin.height || 600;
-        var centroX = this.objWin.x + ancho / 2;
-        var centroY = this.objWin.y + alto / 2;
-
-        this.luzWin = crearLuzVictoria(this.escena, centroX, centroY, 0x1d8cf8);
     }
 
     // Crea el sprite 'pickupWin' y activa la meta cuando se recogen todas las áureas
@@ -77,10 +69,8 @@ class Victoria {
         this.spriteWin = this.escena.add.sprite(centroX, centroY, 'pickupWin');
         this.spriteWin.play('pickupWin');
 
-        // Si por algún motivo no existía aún la luz, la creo aquí
-        if (!this.luzWin) {
-            this.luzWin = crearLuzVictoria(this.escena, centroX, centroY, 0x1d8cf8);
-        }
+        // Creo el punto de luz solo cuando aparece el punto de victoria
+        this.luzWin = crearLuzVictoria(this.escena, centroX, centroY, 0x1d8cf8);
 
         // Creo la zona física para saber cuando Lua llega
         this.zona = this.escena.add.zone(centroX, centroY, ancho, alto);
