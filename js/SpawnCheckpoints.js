@@ -21,31 +21,35 @@ class SpawnCheckpoints {
         this.x = jugador.x;
         this.y = jugador.y;
 
-        // creo la animación de espera en bucle
-        escena.anims.create({
-            key: this.animIdle,
-            frames: escena.anims.generateFrameNames(keyAtlas, {
-                prefix: prefijos.idle,
-                suffix: '.png',
-                start: 0,
-                end: 17
-            }),
-            frameRate: 10,
-            repeat: -1
-        });
+        // creo la animación de espera en bucle solo si no existe ya
+        if (!escena.anims.exists(this.animIdle)) {
+            escena.anims.create({
+                key: this.animIdle,
+                frames: escena.anims.generateFrameNames(keyAtlas, {
+                    prefix: prefijos.idle,
+                    suffix: '.png',
+                    start: 0,
+                    end: 17
+                }),
+                frameRate: 10,
+                repeat: -1
+            });
+        }
 
-        // creo la animación final al activar el checkpoint
-        escena.anims.create({
-            key: this.animEnd,
-            frames: escena.anims.generateFrameNames(keyAtlas, {
-                prefix: prefijos.end,
-                suffix: '.png',
-                start: 0,
-                end: 17
-            }),
-            frameRate: 14,
-            repeat: 0
-        });
+        // creo la animación final al activar el checkpoint solo si no existe ya
+        if (!escena.anims.exists(this.animEnd)) {
+            escena.anims.create({
+                key: this.animEnd,
+                frames: escena.anims.generateFrameNames(keyAtlas, {
+                    prefix: prefijos.end,
+                    suffix: '.png',
+                    start: 0,
+                    end: 17
+                }),
+                frameRate: 14,
+                repeat: 0
+            });
+        }
 
         //================================================================
         //======================= creación desde tiled ===================
@@ -56,10 +60,11 @@ class SpawnCheckpoints {
 
         // leo la capa 'checkpoints' de tiled y creo cada checkpoint
         var capa = map.getObjectLayer('checkpoints');
-        var ox = capa.offsetX || 0;
-        var oy = capa.offsetY || 0;
-        for (var i = 0; i < capa.objects.length; i++) {
-            var obj = capa.objects[i];
+        var objetos = (capa && capa.objects) ? capa.objects : [];
+        var ox = (capa && capa.offsetX) ? capa.offsetX : 0;
+        var oy = (capa && capa.offsetY) ? capa.offsetY : 0;
+        for (var i = 0; i < objetos.length; i++) {
+            var obj = objetos[i];
             var cp = this.grupo.create(obj.x + ox, obj.y + oy, keyAtlas);
             cp.setOrigin(0, 1);
             cp.setData('activo', false);

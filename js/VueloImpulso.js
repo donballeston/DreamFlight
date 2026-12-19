@@ -1,85 +1,101 @@
-// Defino la clase VueloImpulso para gestionar la energía de vuelo y su barra en pantalla
+//========================================================================================
+//=========================== VUELO E IMPULSO DE ENERGÍA =================================
+//========================================================================================
+
 class VueloImpulso {
-    // Recibo escena, jugador, duraciones en ms y posición en pantalla
-    constructor(escena, jugador, duracionMs = 1000, recargaMs = 1500, pantallaX = 20, pantallaY = 20) {
-        // Guardo la referencia a la escena
+    //------------------------------------------------------------------------------------
+    // Inicialización y barra en pantalla
+    //------------------------------------------------------------------------------------
+    // Prepara energía, tecla de impulso y la barra fija en la esquina superior izquierda
+    constructor(escena, jugador, duracionMs, recargaMs, pantallaX, pantallaY) {
         this.escena = escena;
-        // Guardo la referencia al jugador
         this.jugador = jugador;
-        // Guardo la energía máxima en milisegundos
-        this.maxEnergia = duracionMs;
-        // Inicio la energía al máximo
-        this.energia = duracionMs;
-        // Guardo el tiempo de recarga en milisegundos
-        this.tiempoRecarga = recargaMs;
-        // Bandera que bloquea volver a impulsar en el aire tras llegar a 0; solo se desbloquea al pisar suelo
+
+        // Duración máxima del vuelo y tiempo de recarga en milisegundos
+        this.maxEnergia = duracionMs || 1000;
+        this.energia = this.maxEnergia;
+        this.tiempoRecarga = recargaMs || 1500;
+
+        // Control de impulso aéreo y tecla ESPACIO
         this.bloqueado = false;
-        // Indica si en este fotograma puede impulsar: true solo si hay energía, no está bloqueado y se pulsa SPACE
         this.puedeVolar = false;
-        // Registro la tecla ESPACIO para consultar en cada fotograma si se mantiene pulsada
         this.space = escena.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-        // Guardo la posición X deseada en pantalla
-        this.pantallaX = pantallaX;
-        // Guardo la posición Y deseada en pantalla
-        this.pantallaY = pantallaY;
-        // Defino la escala visual base de la barra
+
+        // Posición deseada en pantalla y escala base de la barra
+        this.pantallaX = pantallaX || 20;
+        this.pantallaY = pantallaY || 20;
         this.escalaBarra = 1.5;
-        // Creo la imagen de la barra fija a la cámara y por encima del nivel
-        this.barra = escena.add.image(0, 0, 'barraVuelo').setOrigin(0, 0).setScrollFactor(0).setDepth(100);
-        // Aplico la posición y escala inicial llena
+
+        // Crea la imagen fija a la cámara y por encima del mapa
+        this.barra = escena.add.image(0, 0, 'barraVuelo')
+            .setOrigin(0, 0)
+            .setScrollFactor(0)
+            .setDepth(100);
+
+        // Coloca y escala la barra llena al iniciar
         this.aplicarTransformacion(1);
     }
-    // Convierte (pantallaX, pantallaY) a coordenadas compatibles con scrollFactor(0) bajo el zoom de la cámara
+
+    //------------------------------------------------------------------------------------
+    // Posición y escala compensando el zoom
+    //------------------------------------------------------------------------------------
+    // Ajusta posición y ancho de la barra tomando como centro el zoom de la cámara
     aplicarTransformacion(proporcion) {
-        // Obtengo la cámara principal
-        const cam = this.escena.cameras.main;
-        // Leo el zoom de la cámara
-        const zoom = cam.zoom;
-        // Calculo el centro horizontal de la cámara
-        const centroX = cam.width / 2;
-        // Calculo el centro vertical de la cámara
-        const centroY = cam.height / 2;
-        // Convierto pantallaX a coordenadas de cámara con scrollFactor(0) y zoom
-        const posX = centroX + (this.pantallaX - centroX) / zoom;
-        // Convierto pantallaY a coordenadas de cámara con scrollFactor(0) y zoom
-        const posY = centroY + (this.pantallaY - centroY) / zoom;
-        // Coloco la barra en la posición calculada
-        this.barra.setPosition(posX, posY);
-        // Compensamos 1/zoom para que la escala visual en pantalla sea exactamente this.escalaBarra
-        const escalaPantalla = this.escalaBarra / zoom;
-        // Aplico la proporción de energía en X y la escala uniforme en Y
-        this.barra.setScale(escalaPantalla * proporcion, escalaPantalla);
+        var cam = this.escena.cameras.main;
+        var zoom = cam.zoom || 1;
+        var centroX = cam.width / 2;
+        var centroY = cam.height / 2;
+
+        // Phaser escala el zoom desde el centro de la cámara, no desde (0, 0)
+        var x = centroX + (this.pantallaX - centroX) / zoom;
+        var y = centroY + (this.pantallaY - centroY) / zoom;
+        var escala = this.escalaBarra / zoom;
+
+        this.barra.setPosition(x, y);
+        this.barra.setScale(escala * proporcion, escala);
     }
-    // Recarga energía al instante y desbloquea el vuelo aéreo si queda energía
-    recargar(cantidadMs = this.maxEnergia) {
-        // Sumo energía sin superar el máximo de la barra
-        this.energia = Math.min(this.maxEnergia, this.energia + cantidadMs);
-        // Libero el bloqueo aéreo si ya tiene energía disponible
+
+    //------------------------------------------------------------------------------------
+    // Recarga manual o por pickup
+    //------------------------------------------------------------------------------------
+    // Suma energía sin pasar del máximo y desbloquea el vuelo si queda carga
+    recargar(cantidadMs) {
+        this.energia = this.energia + (cantidadMs || this.maxEnergia);
+        if (this.energia > this.maxEnergia) this.energia = this.maxEnergia;
         if (this.energia > 0) this.bloqueado = false;
     }
-    // Actualizo consumo, bloqueo aéreo, recarga en suelo y tamaño visual de la barra en cada fotograma
+
+    //------------------------------------------------------------------------------------
+    // Consumo, recarga en suelo y actualización por fotograma
+    //------------------------------------------------------------------------------------
+    // Gestiona el gasto al impulsar, la recarga en suelo y el tamaño visual de la barra
     update(delta) {
-        // Reinicio el permiso de vuelo en cada fotograma
         this.puedeVolar = false;
-        // Compruebo si el jugador está apoyado en el suelo o en una superficie sólida
-        const enSuelo = this.jugador.body.touching.down || this.jugador.body.blocked.down;
-        // Si toca el suelo, libero el bloqueo aéreo para poder volver a impulsar
+
+        // Comprueba si el jugador está apoyado en suelo o superficie sólida
+        var enSuelo = this.jugador.body.touching.down || this.jugador.body.blocked.down;
         if (enSuelo) this.bloqueado = false;
-        // Solo consumo energía y permito volar si se pulsa SPACE, no está bloqueado y queda energía
+
+        // Gasta energía mientras se pulsa ESPACIO en el aire y no está bloqueado
         if (this.space.isDown && !this.bloqueado && this.energia > 0) {
-            // Descuento el tiempo transcurrido en este fotograma sin bajar de 0
-            this.energia = Math.max(0, this.energia - delta);
-            // Bloqueo en el aire al llegar a 0 o activo el permiso de vuelo si queda energía
-            if (this.energia === 0) this.bloqueado = true;
-            else this.puedeVolar = true;
-        // Si no está impulsando pero sí está en el suelo, recupero energía proporcionalmente a delta
+            this.energia = this.energia - delta;
+            if (this.energia <= 0) {
+                this.energia = 0;
+                this.bloqueado = true;
+            } else {
+                this.puedeVolar = true;
+            }
+        // Si no está impulsando pero sí está en el suelo, recupera energía poco a poco
         } else if (enSuelo) {
-            // Sumo la energía recuperada en este fotograma sin superar el máximo
-            this.energia = Math.min(this.maxEnergia, this.energia + (this.maxEnergia / this.tiempoRecarga) * delta);
+            this.energia = this.energia + (this.maxEnergia / this.tiempoRecarga) * delta;
+            if (this.energia > this.maxEnergia) this.energia = this.maxEnergia;
         }
-        // Normalizo la energía restante entre 0 y 1 para el ancho de la barra
-        const proporcion = Phaser.Math.Clamp(this.energia / this.maxEnergia, 0, 1);
-        // Aplico la posición y escala actualizadas de la barra
+
+        // Normaliza la energía restante entre 0 y 1 y redibuja la barra
+        var proporcion = this.energia / this.maxEnergia;
+        if (proporcion < 0) proporcion = 0;
+        if (proporcion > 1) proporcion = 1;
+
         this.aplicarTransformacion(proporcion);
     }
 }

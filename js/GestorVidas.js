@@ -22,6 +22,9 @@ class GestorVidas {
         this.invulnerable = false;
         this.duracionInvulnerabilidad = 1000;
 
+        // Evita disparar Game Over más de una vez en el mismo fotograma
+        this.gameOverDisparado = false;
+
         // Al empezar, muestro todas las vidas en el HUD
         if (this.hud) {
             this.hud.actualizarVidas(this.maxMuertes);
@@ -35,8 +38,8 @@ class GestorVidas {
     recibirMuerte(jugador) {
         var gestor = this;
 
-        // Si está invulnerable un momento tras morir, no cuento otra muerte
-        if (this.invulnerable) {
+        // Si ya se disparó Game Over o está invulnerable, no hago nada
+        if (this.gameOverDisparado || this.invulnerable) {
             return;
         }
 
@@ -53,9 +56,24 @@ class GestorVidas {
 
         console.log('Muertes de Lua: ' + this.muertes + '/' + this.maxMuertes);
 
-        // Si ha llegado al límite de muertes, paso a la escena GameOver
+        // Si ha llegado al límite de muertes, paralizo el nivel y superpongo GameOver
         if (this.muertes >= this.maxMuertes) {
-            this.escena.scene.start('GameOver');
+            this.gameOverDisparado = true;
+
+            if (jugador && jugador.body) {
+                jugador.setVelocity(0, 0);
+                jugador.body.enable = false;
+            }
+
+            if (this.escena && typeof this.escena.mostrarGameOver === 'function') {
+                this.escena.mostrarGameOver();
+            } else {
+                this.escena.scene.pause(this.escena.scene.key);
+                this.escena.scene.launch('GameOver', {
+                    escenaNivel: this.escena.scene.key,
+                    musica: this.escena.musicaNivel1
+                });
+            }
             return;
         }
 

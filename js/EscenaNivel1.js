@@ -11,6 +11,8 @@ class EscenaNivel1 extends Phaser.Scene {
 
     // Monta el mapa, cámara, Lua, entidades y colisiones
     create() {
+
+        this.gameOverActivo = false;
         //================================================================================
         //===================PARTE 1: MAPA Y CAPA DE SUELO================================
         //================================================================================
@@ -126,30 +128,34 @@ class EscenaNivel1 extends Phaser.Scene {
         //================================================================================
 
         // Animación de las áureas (frames 0 a 11) usando el atlas 'pickupAura'
-        this.anims.create({
-            key: 'pickupAura',
-            frames: this.anims.generateFrameNames('pickupAura', {
-                prefix: 'pickup_aura',
-                suffix: '.png',
-                start: 0,
-                end: 11
-            }),
-            frameRate: 10,
-            repeat: -1
-        });
+        if (!this.anims.exists('pickupAura')) {
+            this.anims.create({
+                key: 'pickupAura',
+                frames: this.anims.generateFrameNames('pickupAura', {
+                    prefix: 'pickup_aura',
+                    suffix: '.png',
+                    start: 0,
+                    end: 11
+                }),
+                frameRate: 10,
+                repeat: -1
+            });
+        }
 
         // Animación de la meta final (frames 0 a 11) usando el atlas 'pickupWin'
-        this.anims.create({
-            key: 'pickupWin',
-            frames: this.anims.generateFrameNames('pickupWin', {
-                prefix: 'pickup_win',
-                suffix: '.png',
-                start: 0,
-                end: 11
-            }),
-            frameRate: 10,
-            repeat: -1
-        });
+        if (!this.anims.exists('pickupWin')) {
+            this.anims.create({
+                key: 'pickupWin',
+                frames: this.anims.generateFrameNames('pickupWin', {
+                    prefix: 'pickup_win',
+                    suffix: '.png',
+                    start: 0,
+                    end: 11
+                }),
+                frameRate: 10,
+                repeat: -1
+            });
+        }
 
         // Creo la meta desde la capa "pickupWin" (no sale ni se activa hasta coger todas las áureas)
         this.victoria = new Victoria(this, this.lua, map, 'pickupWin', 'win', function (props) {
@@ -173,17 +179,19 @@ class EscenaNivel1 extends Phaser.Scene {
         //================================================================================
 
         // Creo la animación y los enemigos desde Tiled
-        this.anims.create({
-            key: 'enemy_anim',
-            frames: this.anims.generateFrameNames('enemy', {
-                prefix: 'Enemies-',
-                suffix: '.png',
-                start: 0,
-                end: 8
-            }),
-            frameRate: 10,
-            repeat: -1
-        });
+        if (!this.anims.exists('enemy_anim')) {
+            this.anims.create({
+                key: 'enemy_anim',
+                frames: this.anims.generateFrameNames('enemy', {
+                    prefix: 'Enemies-',
+                    suffix: '.png',
+                    start: 0,
+                    end: 8
+                }),
+                frameRate: 10,
+                repeat: -1
+            });
+        }
         this.enemies = new Enemies(
             this,
             this.lua,
@@ -197,8 +205,29 @@ class EscenaNivel1 extends Phaser.Scene {
         //===================PARTE 10: OLAS DECORATIVAS DESDE TILED=======================
         //================================================================================
 
-        // Creo las olas desde Tiled
-        this.olas = new Olas(this, map);
+        // Creo y reproduzco la música del nivel 1
+        var musicaNivel1 = this.sound.add('musicaNivel1', { loop: true, volume: 0.2 });
+        musicaNivel1.play();
+        this.musicaNivel1 = musicaNivel1;
+
+        var escena = this;
+        var destruyendoNivel1 = false;
+
+        // Detiene y destruye la música cuando se apaga/sale de EscenaNivel1
+        var limpiarNivel1 = function () {
+            if (destruyendoNivel1) {
+                return;
+            }
+            destruyendoNivel1 = true;
+
+            if (escena.musicaNivel1) {
+                escena.musicaNivel1.stop();
+                escena.musicaNivel1.destroy();
+                escena.musicaNivel1 = null;
+            }
+        };
+
+        this.events.once('shutdown', limpiarNivel1);
     }
 
     // Actualiza fondo, vuelo, jugador, caída al vacío y enemigos en cada fotograma

@@ -14,7 +14,7 @@ class Pickups {
 
         // Busco los objetos de la capa en Tiled
         var capa = map.getObjectLayer(nombreCapa);
-        var objetos = capa.objects;
+        var objetos = (capa && capa.objects) ? capa.objects : [];
 
         // Paso al HUD el total de auras del nivel
         if (hud) {
@@ -25,7 +25,9 @@ class Pickups {
         for (var i = 0; i < objetos.length; i++) {
             var obj = objetos[i];
             var item = this.grupo.create(obj.x, obj.y, 'pickupAura');
-            item.play(animKey);
+            if (animKey && escena.anims.exists(animKey)) {
+                item.play(animKey);
+            }
         }
 
         // Cuando Lua toca un Aura

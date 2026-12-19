@@ -27,10 +27,16 @@ function crearPlayer(scene, x, y) {
     //===================ANIMACIONES LUA==============================
     //================================================================
 
-    // Creo las 4 animaciones ('idle', 'run', 'fly', 'fall') con 9 frames cada una
+// Creo las 4 animaciones ('idle', 'run', 'fly', 'fall') con 9 frames cada una
     var estados = ['idle', 'run', 'fly', 'fall'];
     for (var i = 0; i < estados.length; i++) {
         var estado = estados[i];
+
+        // Evito duplicar claves en el AnimationManager global al reiniciar
+        if (scene.anims.exists(estado)) {
+            continue;
+        }
+
         var framesEstado = scene.anims.generateFrameNames('lua', {
             start: 0, // Frame inicial
             end: 8, // Frame final

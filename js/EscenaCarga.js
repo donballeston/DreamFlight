@@ -1,78 +1,74 @@
 //========================================================================================
 //===================PANTALLA DE CARGA (ESCENACARGA)======================================
 //========================================================================================
-class EscenaCarga extends Phaser.Scene { // Creo la escena de carga heredando de Phaser.Scene
-    constructor() { // Se ejecuta al crear la escena
-        super({ key: 'EscenaCarga' }); // Le pongo el nombre 'EscenaCarga' a esta escena
+class EscenaCarga extends Phaser.Scene {
+    // Registra la escena con la clave 'EscenaCarga'
+    constructor() {
+        super({ key: 'EscenaCarga' });
     }
 
-    preload() { // Aquí se prepara la pantalla de carga y se cargan los archivos del juego
-
+    // Prepara la barra de carga, escucha eventos y carga todos los assets del nivel
+    preload() {
         //================================================================================
         //===================DISEÑO DE LA ESCENA (BARRA Y TEXTOS)=========================
         //================================================================================
 
-        // Saco el ancho y el alto de la pantalla para centrar las cosas bien
-        const width = this.cameras.main.width; // Ancho de la cámara (960)
-        const height = this.cameras.main.height; // Alto de la cámara (540)
+        // Dimensiones de la cámara para centrar los elementos de carga
+        var width = this.cameras.main.width;
+        var height = this.cameras.main.height;
 
-        // Dibujo el marco de fuera de la barra de carga
-        const progressBox = this.add.graphics(); // Sirve para dibujar figuras en pantalla
-        progressBox.fillStyle(0x222222, 0.8); // Color gris oscuro y un poco transparente
-        progressBox.fillRect(width / 2 - 160, height / 2 - 25, 320, 50); // Rectángulo centrado
+        // Marco exterior y relleno de la barra de progreso
+        var progressBox = this.add.graphics();
+        var progressBar = this.add.graphics();
+        progressBox.fillStyle(0x222222, 0.8);
+        progressBox.fillRect(width / 2 - 160, height / 2 - 25, 320, 50);
 
-        // Creo el objeto que irá pintando el relleno de la barra según avanza
-        const progressBar = this.add.graphics(); // Objeto gráfico para la barra que crece
+        // Textos de estado, porcentaje y archivo actual
+        var loadingText = this.make.text({
+            x: width / 2,
+            y: height / 2 - 50,
+            text: 'Entrando en el sueño...',
+            style: { font: '20px monospace', fill: '#ffffff' }
+        }).setOrigin(0.5, 0.5);
 
-        // Pongo el texto de "Loading..." encima de la barra
-        const loadingText = this.make.text({ // Crea el texto en la escena
-            x: width / 2, // Centrado a lo ancho
-            y: height / 2 - 50, // Un poco por encima de la barra
-            text: 'Loading...', // Qué pone el texto
-            style: { font: '20px monospace', fill: '#ffffff' } // Tipo de letra y color blanco
-        }).setOrigin(0.5, 0.5); // Centra el punto de apoyo del texto en su centro
+        var percentText = this.make.text({
+            x: width / 2,
+            y: height / 2 - 5,
+            text: '0%',
+            style: { font: '18px monospace', fill: '#000000' }
+        }).setOrigin(0.5, 0.5);
 
-        // Pongo el porcentaje dentro de la barra
-        const percentText = this.make.text({ // Crea el texto del porcentaje
-            x: width / 2, // Centrado a lo ancho
-            y: height / 2, // Centrado a lo alto, justo en la barra
-            text: '0%', // Empieza en 0%
-            style: { font: '18px monospace', fill: '#ffffff' } // Tipo de letra y color blanco
-        }).setOrigin(0.5, 0.5); // Centra el texto en su propio centro
-
-        // Pongo un texto debajo para ir enseñando qué archivo se está cargando
-        const assetText = this.make.text({ // Crea el texto del archivo actual
-            x: width / 2, // Centrado a lo ancho
-            y: height / 2 + 50, // Debajo de la barra
-            text: '', // Al principio no muestra ningún archivo
-            style: { font: '18px monospace', fill: '#ffffff' } // Tipo de letra y color blanco
-        }).setOrigin(0.5, 0.5); // Centra el texto en su propio centro
-
+        var assetText = this.make.text({
+            x: width / 2,
+            y: height / 2 + 50,
+            text: '',
+            style: { font: '18px monospace', fill: '#ffffff' }
+        }).setOrigin(0.5, 0.5);
 
         //================================================================================
         //===================FUNCIONALIDAD DE LA ESCENA (EVENTOS DE CARGA)================
         //================================================================================
 
-        // Cada vez que avanza la carga (value va de 0 a 1), actualizo porcentaje y barra
-        this.load.on('progress', (value) => { // Salta mientras se van cargando cosas
-            percentText.setText(parseInt(value * 100) + '%'); // Paso de 0..1 a porcentaje entero
-            progressBar.clear(); // Borro lo pintado antes para no amontonarlo
-            progressBar.fillStyle(0xffffff, 1); // Color blanco sólido
-            progressBar.fillRect(width / 2 - 150, height / 2 - 15, 300 * value, 30); // Alargo la barra según el avance
+        // Actualiza porcentaje y ancho de la barra conforme avanza la descarga
+        this.load.on('progress', function (value) {
+            percentText.setText(parseInt(value * 100) + '%');
+            progressBar.clear();
+            progressBar.fillStyle(0xffffff, 1);
+            progressBar.fillRect(width / 2 - 150, height / 2 - 15, 300 * value, 30);
         });
 
-        // Cada vez que termina de cargarse un archivo, enseño su ruta abajo
-        this.load.on('fileprogress', (file) => { // Salta por cada archivo
-            assetText.setText(file.src); // Escribe la ruta del archivo actual
+        // Muestra la ruta del archivo que se está cargando en cada momento
+        this.load.on('fileprogress', function (file) {
+            assetText.setText('Loading asset: ' + file.src);
         });
 
-        // Cuando ya se ha cargado todo, borro la barra y los textos para limpiar la pantalla
-        this.load.on('complete', () => { // Salta al acabar toda la carga
-            progressBar.destroy(); // Borra la barra de progreso
-            progressBox.destroy(); // Borra el marco
-            loadingText.destroy(); // Borra el texto de "Loading..."
-            percentText.destroy(); // Borra el porcentaje
-            assetText.destroy(); // Borra el texto del archivo
+        // Limpia los objetos visuales de carga al terminar (no borra la caché de assets)
+        this.load.on('complete', function () {
+            progressBar.destroy();
+            progressBox.destroy();
+            loadingText.destroy();
+            percentText.destroy();
+            assetText.destroy();
         });
 
         //================================================================================
@@ -89,23 +85,42 @@ class EscenaCarga extends Phaser.Scene { // Creo la escena de carga heredando de
         this.load.image('ground', 'assets/img/Ground/atlas_ground.png'); // Imagen del suelo
 
         // Hojas de sprites/atlas del personaje, checkpoints, pickups, enemigos y olas
+        this.load.image('portadaFondo', 'assets/img/BG_title/dreamFlight_title.png');
         this.load.multiatlas('lua', 'assets/img/Player/LuaSpritesheet.json', 'assets/img/Player'); // Sprites de Lua
         this.load.atlas('checkpoint', 'assets/img/Checkpoint/checkpoint_spritesheet.png', 'assets/img/Checkpoint/checkpoint_spritesheet.json'); // Sprites de checkpoints
         this.load.atlas('pickupAura', 'assets/img/Pickups/pickupAura_spritesheet.png', 'assets/img/Pickups/pickupAura_spritesheet.json'); // Sprites de pickups
         this.load.atlas('pickupWin', 'assets/img/Pickups/pickupWin_spritesheet.png', 'assets/img/Pickups/pickupWin_spritesheet.json'); // Sprites de pickups
         this.load.atlas('enemy', 'assets/img/Enemies/Enemies.png', 'assets/img/Enemies/Enemies.json'); // Sprites de enemigos
         this.load.atlas('waves', 'assets/img/Waves/waves_spritesheet.png', 'assets/img/Waves/waves_spritesheet.json'); // Sprites de olas
-        this.load.image('aura', 'assets/img/HUD/aura_icon.png')
-        this.load.image('corazon', 'assets/img/HUD/heart_icon.png')
+        this.load.image('aura', 'assets/img/HUD/aura_icon.png');
+        this.load.image('corazon', 'assets/img/HUD/heart_icon.png');
         // Imagen de la barra de impulso de vuelo
         this.load.image('barraVuelo', 'assets/img/HUD/vueloImpulso_bar.png'); // Imagen de la barra de vuelo
+        // Música del juego
+        this.load.audio('musicaTitulo', 'assets/audio/Free Video Game Music - HeatleyBros - Crystal Cavern.mp3');
+        this.load.audio('musicaNivel1', 'assets/audio/Free Video Game Music - HeatleyBros - Day Dream.m4a')
     }
 
-    create() { // Se ejecuta justo cuando acaba preload()
+//====================================================================================
+    //===================BOTÓN EMPEZAR Y TRANSICIÓN A TÍTULO============================
+    //====================================================================================
+
+    // Muestra un botón simple para desbloquear el audio con un clic y pasar a EscenaTitulo
+    create() {
         var escena = this;
-        document.fonts.load('20px "Press Start 2P"').then(function () {
-            escena.scene.start('EscenaTitulo');
-        }, function () {
+
+        // Creo el botón centrado con estilo mínimo
+        var boton = this.add.text(this.cameras.main.width / 2, this.cameras.main.height / 2, 'empezar', {
+            font: '28px monospace',
+            fill: '#d7ff74',
+            backgroundColor: '#081426',
+            padding: { x: 20, y: 12 }
+        });
+        boton.setOrigin(0.5, 0.5);
+        boton.setInteractive();
+
+        // Al pulsar, entro en EscenaTitulo ya con el audio desbloqueado
+        boton.once('pointerdown', function () {
             escena.scene.start('EscenaTitulo');
         });
     }

@@ -1,4 +1,3 @@
-
 //========================================================================================
 //=================== PANTALLA GAME OVER ================================================
 //========================================================================================
@@ -9,23 +8,30 @@ class GameOver extends Phaser.Scene {
         super({ key: 'GameOver' });
     }
 
+    init(data) {
+        this.escenaNivelKey = (data && data.escenaNivel) ? data.escenaNivel : 'EscenaNivel1';
+        this.musicaNivel = (data && data.musica) ? data.musica : null;
+    }
+
     create() {
+        var escena = this;
+        var reiniciando = false;
 
         //====================================================================================
         //=================== FONDO Y DIMENSIONES ============================================
         //====================================================================================
 
-        // Obtengo el ancho y el alto del juego
         var gameW = this.sys.game.config.width;
         var gameH = this.sys.game.config.height;
 
-        // Creo un fondo negro interactivo
+        // Velo semitransparente para dejar visible EscenaNivel1 paralizada
         var bg = this.add.rectangle(
             gameW / 2,
             gameH / 2,
             gameW,
             gameH,
-            0x000000
+            0x000000,
+            0.72
         );
 
         bg.setInteractive();
@@ -35,7 +41,6 @@ class GameOver extends Phaser.Scene {
         //=================== TÍTULO, CONTROLES Y CAJA DE INICIO =============================
         //====================================================================================
 
-        // Creo el título principal centrado
         var titulo = this.add.text(
             gameW / 2,
             gameH / 2 - 115,
@@ -49,7 +54,6 @@ class GameOver extends Phaser.Scene {
         titulo.setOrigin(0.5, 0.5);
         titulo.depth = 2;
 
-        // Creo el texto para iniciar la partida
         var textoIniciar = this.add.text(
             gameW / 2,
             gameH / 2 + 105,
@@ -63,7 +67,6 @@ class GameOver extends Phaser.Scene {
         textoIniciar.setOrigin(0.5, 0.5);
         textoIniciar.depth = 2;
 
-        // Creo el rectángulo semitransparente
         var textBg = this.add.graphics();
 
         textBg.fillStyle(0x000000, 0.7);
@@ -81,15 +84,31 @@ class GameOver extends Phaser.Scene {
         //=================== TRANSICIÓN A ESCENANIVEL1 =====================================
         //====================================================================================
 
-        // Al hacer clic, vuelvo a iniciar el nivel
-        this.input.once('pointerdown', function () {
-            this.scene.start('EscenaNivel1');
-        }, this);
+        var recomenzar = function () {
+            if (reiniciando) {
+                return;
+            }
+            reiniciando = true;
 
-        // Al pulsar ESPACIO, vuelvo a iniciar el nivel
-        this.input.keyboard.once('keydown-SPACE', function () {
-            this.scene.start('EscenaNivel1');
-        }, this);
+            // Destruyo la música del nivel justo al continuar
+            if (escena.musicaNivel) {
+                escena.musicaNivel.stop();
+                escena.musicaNivel.destroy();
+                escena.musicaNivel = null;
+            }
 
+            var nivel = escena.scene.get(escena.escenaNivelKey);
+            if (nivel) {
+                nivel.musicaNivel1 = null;
+                nivel.gameOverActivo = false;
+            }
+
+            escena.scene.stop('GameOver');
+            escena.scene.stop(escena.escenaNivelKey);
+            escena.scene.start(escena.escenaNivelKey);
+        };
+
+        this.input.once('pointerdown', recomenzar);
+        this.input.keyboard.once('keydown-SPACE', recomenzar);
     }
 }
