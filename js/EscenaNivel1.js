@@ -202,7 +202,7 @@ class EscenaNivel1 extends Phaser.Scene {
         );
 
         //================================================================================
-        //===================PARTE 10: OLAS DECORATIVAS DESDE TILED=======================
+        //===================PARTE 9: MÚSICA=======================
         //================================================================================
 
         // Creo y reproduzco la música del nivel 1
@@ -228,6 +228,12 @@ class EscenaNivel1 extends Phaser.Scene {
         };
 
         this.events.once('shutdown', limpiarNivel1);
+
+        //================================================================================
+        //===================PARTE 10: OLAS DECORATIVAS DESDE TILED=======================
+        //================================================================================
+
+        this.olas = new Olas(this, map);
     }
 
     // Actualiza fondo, vuelo, jugador, caída al vacío y enemigos en cada fotograma
