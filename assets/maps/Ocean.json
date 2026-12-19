@@ -2323,11 +2323,9 @@
                  "type":"",
                  "visible":true,
                  "width":256,
-                 "x":19328,
-                 "y":512
+                 "x":18816,
+                 "y":640
                 }],
-         "offsetx":-512,
-         "offsety":-128,
          "opacity":1,
          "type":"objectgroup",
          "visible":true,
