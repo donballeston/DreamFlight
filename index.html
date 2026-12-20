@@ -15,7 +15,6 @@
     <script src="js/VueloImpulso.js"></script>
     <script src="js/Parallax.js"></script>
     <script src="js/ParallaxNivel2.js"></script>
-
     <script src="js/Pickups.js"></script>
     <script src="js/SpawnCheckpoints.js"></script>
     <script src="js/Victoria.js"></script>
@@ -31,43 +30,37 @@
 
 
 
-    <style type="text/css">
-        /* Estilos CSS internos */
-
+    <style>
         body {
-            /* Cuerpo de la página */
-            margin: 0;
-            /* Elimina los márgenes por defecto del navegador */
-
+            margin: 0;/* Elimina los márgenes por defecto del navegador */
         }
     </style>
 </head>
 
-<body> <!-- Cuerpo visible de la página -->
+<body>
 
-    <script type="text/javascript"> <!-- Inicio de la configuración principal del juego -->
-        //=======================================================
-        //=======================================================
-        //=======================================================
-        var config = { // Objeto de configuración principal del juego
-            type: Phaser.AUTO, // Elige WebGL o Canvas automáticamente según soporte
-            width: 960, // Ancho del lienzo en píxeles
-            height: 540, // Alto del lienzo en píxeles
-            render: { // Ajustes del renderizador para evitar vibración con zoom 0.5
-                antialias: true, // Evita suavizado borroso en capas escaladas
-                roundPixels: false // Evita que la cámara redondee a saltos en WebGL
+    <script>
+        var config = {
+            type: Phaser.AUTO, // WebGL o Canvas
+            width: 960, 
+            height: 540,
+            render:
+            {
+                antialias: true,
             },
-            physics: { // Configuración del motor de físicas
-                default: 'arcade', // Usa el motor Arcade
-                arcade: { // Ajustes del motor Arcade
-                    gravity: { y: 700 }, // Gravedad global en el eje Y
-                    debug: false // Oculta o muestra cajas de colisión
-                }
+            physics:
+            {
+                default: 'arcade',
+                arcade:{
+                    gravity: { y: 700 },
+                    fps: 120,
+                    fixedStep: true,
+                    debug: false }
             },
-            scene: [EscenaCarga, EscenaTitulo, EscenaNivel1, EscenaNivel2, GameOver] // Lista de escenas; la primera del array arranca automáticamente
+            scene: [EscenaCarga, EscenaTitulo, EscenaNivel1, EscenaNivel2, GameOver] // Escenas registradas
         };
 
-        var game = new Phaser.Game(config); // Crea e inicia la instancia del juego con "config"
+        var game = new Phaser.Game(config); // Arranca el juego
     </script>
 
 </body>

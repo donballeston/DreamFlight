@@ -1,217 +1,104 @@
-
 //========================================================================================
-//===================PANTALLA DEL JUEGO - NIVEL 2 (ESCENANIVEL2)=========================
+//=================== PANTALLA DEL JUEGO - NIVEL 2 (ESCENANIVEL2) =======================
 //========================================================================================
 
 class EscenaNivel2 extends Phaser.Scene {
 
-    //------------------------------------------------------------------------------------
-    // Constructor y registro de escena
-    //------------------------------------------------------------------------------------
-
     constructor() {
-        super({ key: 'EscenaNivel2' }); // Identificador único de la escena
+        super({ key: 'EscenaNivel2' }); // Clave de escena
     }
-
-    //------------------------------------------------------------------------------------
-    // Creación de mapa, cámara, jugador, HUD y audio
-    //------------------------------------------------------------------------------------
 
     create() {
-
-        this.gameOverActivo = false; // Evita disparar condiciones de fin de partida más de una vez
-
-        //--------------------------------------------------------------------------------
-        // PARTE 1: MAPA, SUELO Y FONDO PARALLAX
-        //--------------------------------------------------------------------------------
-
-        var map = this.make.tilemap({ key: 'mountains_map' }); // Carga el tilemap JSON del nivel 2
-        var tilesetGround = map.addTilesetImage('atlas_ground', 'ground'); // Vincula el tileset del suelo
-
-        this.ground = map.createLayer('atlas_ground', tilesetGround); // Crea la capa visual del suelo
-
-        this.anchoNivel = map.widthInPixels; // Ancho total del mapa en píxeles
-        this.altoNivel = map.heightInPixels; // Alto total del mapa en píxeles
-
-        this.parallax = parallaxNivel2(this, this.anchoNivel, this.altoNivel, map); // Inicializa las 6 capas de fondo
+        var escena = this; // Referencia de escena
+        this.gameOverActivo = false; // Flag de cierre
 
         //--------------------------------------------------------------------------------
-        // PARTE 2: LÍMITES DE LA ESCENA Y DE LA CÁMARA
+        // Mapa, límites y parallax
         //--------------------------------------------------------------------------------
 
-        this.cameras.main.setZoom(0.5); // Aleja la cámara para mostrar más entorno del nivel
+        var map = this.make.tilemap({ key: 'mountains_map' }); // Tilemap nivel 1
+        var tilesetGround = map.addTilesetImage('atlas_ground', 'ground'); // Tileset suelo
+        this.ground = map.createLayer('atlas_ground', tilesetGround); // Capa suelo
 
-        this.physics.world.setBounds(0, 0, this.anchoNivel, this.altoNivel); // Límites físicos del mundo
-        this.physics.world.setBoundsCollision(true, true, true, false); // Cierra lados y techo; deja abierta la caída inferior
+        var anchoNivel = map.widthInPixels; // Ancho mapa
+        var altoNivel = map.heightInPixels; // Alto mapa
 
-        this.cameras.main.setBounds(0, 0, this.anchoNivel, this.altoNivel); // Restringe la cámara al tamaño del mapa
-
-        //--------------------------------------------------------------------------------
-        // PARTE 3: CREACIÓN DE LUA Y CONTROLES
-        //--------------------------------------------------------------------------------
-
-        var objetosSpawn = map.getObjectLayer('spawn').objects; // Objetos de aparición definidos en Tiled
-        var sp = objetosSpawn[0]; // Punto de spawn por defecto
-
-        for (var i = 0; i < objetosSpawn.length; i++) {
-
-            if (objetosSpawn[i].name === 'spawnPlayer') { // Busca el marcador específico del jugador
-                sp = objetosSpawn[i];
-                break;
-            }
-        }
-
-        this.lua = crearPlayer(this, sp.x, sp.y); // Crea el sprite físico y animaciones de Lua
-
-        this.spawnCheckpoints = new SpawnCheckpoints(this, this.lua, map, 'checkpoint', {
-            idle: 'checkpointIdle-', // Animación de checkpoint activo
-            end: 'checkpointEnd-' // Animación de checkpoint activado
-        });
-
-        this.controles = ControlesPlayer(this); // Registra teclado (A, D, Espacio)
-        this.velocidadLuaX = 750; // Velocidad horizontal máxima de Lua en este nivel
+        this.physics.world.setBounds(0, 0, anchoNivel, altoNivel).setBoundsCollision(true, true, true, false); // Límites físicos
+        this.parallax = parallaxNivel2(this, anchoNivel, altoNivel); // Fondo parallax
 
         //--------------------------------------------------------------------------------
-        // PARTE 4: CÁMARA SIGUIENDO A LUA
+        // Jugador, checkpoints y cámara
         //--------------------------------------------------------------------------------
 
-        this.cameras.main.startFollow(this.lua, true, 0.05, 0.05); // Seguimiento directo de la cámara a Lua
+        var objetosSpawn = map.getObjectLayer('spawn').objects; // Objetos spawn
+        var sp = objetosSpawn.find((o) => o.name === 'spawnPlayer') || objetosSpawn[0]; // Spawn de Lua
 
-        // Sincroniza el parallax justo antes de dibujar cada cámara
-        var escena = this;
-        var renderer = this.game.renderer;
+        this.lua = crearPlayer(this, sp.x, sp.y); // Crea Lua
+        this.spawnCheckpoints = new SpawnCheckpoints(this, this.lua, map, 'checkpoint', { idle: 'checkpointIdle-', end: 'checkpointEnd-' }); // Checkpoints
+        this.controles = ControlesPlayer(this); // Controles
+        this.velocidadLuaX = 500; // Velocidad horizontal
 
-        var actualizarParallaxRender = function (sceneRender, cameraRender) {
-
-            // Comprueba que pertenece a esta escena y a su cámara principal
-            if (sceneRender === escena && cameraRender === escena.cameras.main) {
-
-                escena.parallax.actualizar(); // Actualiza las capas antes de dibujar el escenario
-            }
-        };
-
-        // Registra el evento de renderizado de Phaser
-        renderer.on(
-            Phaser.Renderer.Events.RENDER,
-            actualizarParallaxRender
-        );
+        this.cameras.main
+        .setZoom(0.5)
+        .setBounds(0, 0, anchoNivel, altoNivel)
+        .startFollow(this.lua, false, 0.02, 0.02); // Seguimiento cámara; // Limpia render
 
         //--------------------------------------------------------------------------------
-        // PARTE 5: COLISIONES EXACTAS DEL SUELO DESDE TILED
+        // Colisiones de Tiled
         //--------------------------------------------------------------------------------
 
-        var hitboxesTiled = this.physics.add.staticGroup(); // Grupo estático para zonas de colisión
-        var tileData = tilesetGround.tileData; // Metadatos de objetos por tile
+        var hitboxesTiled = this.physics.add.staticGroup(); // Grupo colisiones
+        var tileData = tilesetGround.tileData; // Datos tiles
 
-        this.ground.forEachTile(function (tile) {
-
-            if (tile.index <= 0) { // Ignora tiles vacíos
-                return;
-            }
-
-            var localTileId = tile.index - tilesetGround.firstgid; // Índice local dentro del tileset
-            var datosTile = tileData[localTileId]; // Datos asociados al tile
-
-            var objetos = [];
-
-            if (datosTile && datosTile.objectgroup && datosTile.objectgroup.objects) {
-                objetos = datosTile.objectgroup.objects; // Hitboxes dibujadas en Tiled
-            }
-
+        this.ground.forEachTile((tile) => {
+            if (tile.index <= 0) return; // Ignora vacíos
+            var objetos = tileData[tile.index - tilesetGround.firstgid]?.objectgroup?.objects || []; // Hitboxes tile
             for (var j = 0; j < objetos.length; j++) {
-
-                var obj = objetos[j]; // Rectángulo de colisión individual
-
-                var posX = tile.pixelX + obj.x + obj.width / 2; // Centro X en coordenadas del mundo
-                var posY = tile.pixelY + obj.y + obj.height / 2; // Centro Y en coordenadas del mundo
-
-                var zonaColision = escena.add.zone(posX, posY, obj.width, obj.height); // Zona invisible de colisión
-
-                escena.physics.add.existing(zonaColision, true); // Convierte la zona en un cuerpo físico estático
-                hitboxesTiled.add(zonaColision); // Añade la hitbox al grupo
+                var obj = objetos[j]; // Zona actual
+                var zona = escena.add.zone(tile.pixelX + obj.x + obj.width / 2, tile.pixelY + obj.y + obj.height / 2, obj.width, obj.height); // Zona física
+                escena.physics.add.existing(zona, true); // Estática
+                hitboxesTiled.add(zona); // Añade al grupo
             }
-
-            tile.setCollision(false, false, false, false); // Desactiva colisión por tile para usar solo las zonas
+            tile.setCollision(false, false, false, false); // Usa solo zonas
         });
 
-        this.physics.add.collider(this.lua, hitboxesTiled); // Colisión física entre Lua y el suelo
+        this.physics.add.collider(this.lua, hitboxesTiled); // Colisión Lua-suelo
 
         //--------------------------------------------------------------------------------
-        // PARTE 6: HUD (IMPULSO, ÁUREAS Y VIDAS)
+        // HUD, pickups, meta a GameOver y enemigos
         //--------------------------------------------------------------------------------
 
-        this.impulso = new VueloImpulso(this, this.lua, 2000, 1500, 20, 20); // Sistema de impulso/vuelo
-        this.hud = new HUD(this, 0, 20, 20, 5); // Interfaz de puntuación y vidas
+        this.impulso = new VueloImpulso(this, this.lua, 2000, 1500, 20, 20); // Impulso
+        this.hud = new HUD(this, 0, 20, 20, 5); // HUD
+        this.gestorVidas = new GestorVidas(this, this.lua, this.spawnCheckpoints, 5, this.hud); // Vidas
 
-        this.gestorVidas = new GestorVidas(
-            this,
-            this.lua,
-            this.spawnCheckpoints,
-            5,
-            this.hud
-        ); // Control de muertes, respawn y Game Over
-
-        
-        //--------------------------------------------------------------------------------
-        // PARTE 7: ÁUREAS (PICKUPS) Y VICTORIA
-        //--------------------------------------------------------------------------------
-
-
-        this.victoria = new Victoria(this, this.lua, map, 'pickupWin', 'win', () => { // Cierra el nivel 2 abriendo GameOver
-            if (escena.gameOverActivo) return; // Evita lanzar GameOver más de una vez
-            escena.gameOverActivo = true; // Marca el cierre de partida como activo
-            if (escena.lua?.body) { escena.lua.setVelocity(0, 0); escena.lua.body.enable = false; } // Detiene y bloquea la física de Lua
-            escena.scene.pause(escena.scene.key); // Pausa EscenaNivel2
-            escena.scene.launch('GameOver', { escenaNivel: escena.scene.key, musica: escena.musicaNivel1 }); // Abre GameOver manteniendo la música activa
+        this.victoria = new Victoria(this, this.lua, map, 'pickupWin', 'win', () => {
+            if (escena.gameOverActivo) return; // Evita duplicados
+            escena.gameOverActivo = true; // Marca cierre
+            if (escena.lua?.body) { escena.lua.setVelocity(0, 0); escena.lua.body.enable = false; } // Bloquea Lua
+            escena.scene.pause(escena.scene.key); // Pausa nivel 2
+            escena.scene.launch('GameOver', { escenaNivel: escena.scene.key, musica: escena.musicaNivel1 }); // Abre GameOver
         });
-        this.pickups = new Pickups(this, this.lua, map, 'pickupAura', 'pickupAura', this.impulso, this.hud); // Pickups independientes del desbloqueo de la meta
-        
-        
-        // PARTE 8: ENEMIGOS DESDE TILED
-
-        this.enemies = new Enemies(
-            this,
-            this.lua,
-            map,
-            'enemies',
-            'enemy_anim',
-            this.gestorVidas
-        );
-
-
+        this.pickups = new Pickups(this, this.lua, map, 'pickupAura', 'pickupAura', this.impulso, this.hud); // Pickups
+        this.enemies = new Enemies(this, this.lua, map, 'enemies', 'enemy_anim', this.gestorVidas); // Enemigos
 
         //--------------------------------------------------------------------------------
-        // PARTE 9: MÚSICA Y LIMPIEZA DE ESCENA
+        // Música persistente
         //--------------------------------------------------------------------------------
 
-
-        var musicaNivel1 = this.sound.get('musicaNivel1');
+        var musicaNivel1 = this.sound.get('musicaNivel1'); // Reutiliza música
         if (!musicaNivel1) {
-            musicaNivel1 = this.sound.add('musicaNivel1', { loop: true, volume: 0.2 });
-            musicaNivel1.play();
+            musicaNivel1 = this.sound.add('musicaNivel1', { loop: true, volume: 0.4 }); // Crea pista
+            musicaNivel1.play(); // Inicia reproducción
         }
-        this.musicaNivel1 = musicaNivel1;
+        this.musicaNivel1 = musicaNivel1; // Referencia común
     }
 
-    //------------------------------------------------------------------------------------
-    // Bucle principal de actualización por fotograma
-    //------------------------------------------------------------------------------------
-
     update(time, delta) {
-
-        this.impulso.update(delta); // Actualiza la recarga/consumo de vuelo
-
-        actualizarPlayer(
-            this.lua,
-            this.controles,
-            this.impulso,
-            this.velocidadLuaX
-        ); // Aplica movimiento y animación a Lua
-
-        if (this.lua.body.top > this.physics.world.bounds.bottom) {
-
-            this.gestorVidas.recibirMuerte(this.lua); // Registra caída fuera del mapa
-        }
-        this.enemies.actualizar();
+        this.parallax.actualizar(); // Actualiza fondo
+        this.impulso.update(delta); // Actualiza vuelo
+        actualizarPlayer(this.lua, this.controles, this.impulso, this.velocidadLuaX); // Mueve Lua
+        if (this.lua.body.top > this.physics.world.bounds.bottom) this.gestorVidas.recibirMuerte(this.lua); // Caída al vacío
+        this.enemies.actualizar(); // Mueve enemigos
     }
 }

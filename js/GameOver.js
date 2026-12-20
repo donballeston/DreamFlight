@@ -2,113 +2,49 @@
 //=================== PANTALLA GAME OVER ================================================
 //========================================================================================
 
-class GameOver extends Phaser.Scene { // Escena superpuesta que muestra el cierre de partida y permite reiniciar
+class GameOver extends Phaser.Scene {
 
     constructor() {
-        super({ key: 'GameOver' }); // Registra la escena con su clave única en Phaser
+        super({ key: 'GameOver' }); // Clave de escena
     }
 
     init(data) {
-        this.escenaNivelKey = (data && data.escenaNivel) ? data.escenaNivel : 'EscenaNivel1'; // Conserva la escena del nivel origen o usa Nivel 1 por defecto
-        this.musicaNivel = (data && data.musica) ? data.musica : null; // Recibe la instancia de música activa del nivel para detenerla al salir
+        this.escenaNivelKey = data?.escenaNivel || 'EscenaNivel1'; // Nivel origen
+        this.musicaNivel = data?.musica || null; // Música activa
     }
 
     create() {
-        var escena = this; // Guarda referencia a la escena para usarla dentro de callbacks
-        var reiniciando = false; // Evita ejecutar el reinicio más de una vez si se pulsa rápido
+        var escena = this; // Referencia de escena
+        var reiniciando = false; // Evita doble reinicio
+        var gameW = this.sys.game.config.width; // Ancho lógico
+        var gameH = this.sys.game.config.height; // Alto lógico
 
-        //====================================================================================
-        //=================== FONDO Y DIMENSIONES ============================================
-        //====================================================================================
+        //--------------------------------------------------------------------------------
+        // Fondo y textos
+        //--------------------------------------------------------------------------------
 
-        var gameW = this.sys.game.config.width; // Ancho lógico configurado del juego
-        var gameH = this.sys.game.config.height; // Alto lógico configurado del juego
+        this.add.rectangle(gameW / 2, gameH / 2, gameW, gameH, 0x000000, 0.72).setInteractive().setDepth(0); // Velo oscuro
+        this.add.text(gameW / 2, gameH / 2 - 115, 'GAME OVER', { font: '48px Arial', fill: '#ffd500' }).setOrigin(0.5).setDepth(2); // Título
 
-        // Velo semitransparente para dejar visible la escena del nivel paralizada
-        var bg = this.add.rectangle(
-            gameW / 2, // Centra el rectángulo en el eje X
-            gameH / 2, // Centra el rectángulo en el eje Y
-            gameW, // Cubre todo el ancho de pantalla
-            gameH, // Cubre todo el alto de pantalla
-            0x000000, // Color negro base del velo
-            0.72 // Opacidad para oscurecer el fondo sin ocultarlo del todo
-        );
+        var textoIniciar = this.add.text(gameW / 2, gameH / 2 + 105, 'Pulsa ESPACIO o haz clic para jugar', { font: '22px Arial', fill: '#00d1ff' }).setOrigin(0.5).setDepth(2); // CTA
+        this.add.graphics().fillStyle(0x000000, 0.7).fillRect(gameW / 2 - textoIniciar.width / 2 - 12, gameH / 2 + 105 - textoIniciar.height / 2 - 10, textoIniciar.width + 24, textoIniciar.height + 20).setDepth(1); // Caja CTA
 
-        bg.setInteractive(); // Bloquea clics hacia las capas inferiores mientras está visible
-        bg.depth = 0; // Coloca el velo en la capa más baja de esta escena
+        //--------------------------------------------------------------------------------
+        // Reinicio
+        //--------------------------------------------------------------------------------
 
-        //====================================================================================
-        //=================== TÍTULO, CONTROLES Y CAJA DE INICIO =============================
-        //====================================================================================
+        var recomenzar = () => {
+            if (reiniciando) return; // Bloquea reentrada
+            reiniciando = true; // Marca reinicio
 
-        var titulo = this.add.text(
-            gameW / 2, // Centra el título horizontalmente
-            gameH / 2 - 115, // Desplaza el título hacia la zona superior del centro
-            'GAME OVER', // Texto principal de la pantalla
-            {
-                font: '48px Arial', // Tipografía y tamaño del encabezado
-                fill: '#ffd500' // Color amarillo para destacar el título
-            }
-        );
+            if (escena.musicaNivel) { escena.musicaNivel.stop(); escena.musicaNivel.destroy(); escena.musicaNivel = null; } // Limpia audio
+            var nivel = escena.scene.get(escena.escenaNivelKey); // Nivel origen
+            if (nivel) { nivel.musicaNivel1 = null; nivel.gameOverActivo = false; } // Resetea flags
 
-        titulo.setOrigin(0.5, 0.5); // Centra el punto de anclaje del texto
-        titulo.depth = 2; // Sitúa el título por encima de la caja de fondo
-
-        var textoIniciar = this.add.text(
-            gameW / 2, // Centra la instrucción horizontalmente
-            gameH / 2 + 105, // Sitúa la instrucción debajo del centro
-            'Pulsa ESPACIO o haz clic para jugar', // Mensaje de acción para el jugador
-            {
-                font: '22px Arial', // Tipografía y tamaño de la indicación
-                fill: '#00d1ff' // Color cian para contrastar sobre el fondo oscuro
-            }
-        );
-
-        textoIniciar.setOrigin(0.5, 0.5); // Centra el origen del texto instructivo
-        textoIniciar.depth = 2; // Mantiene el texto visible sobre el recuadro
-
-        var textBg = this.add.graphics(); // Crea un objeto gráfico para dibujar el panel tras el texto
-
-        textBg.fillStyle(0x000000, 0.7); // Define relleno negro semitransparente para la caja
-
-        textBg.fillRect(
-            gameW / 2 - textoIniciar.width / 2 - 12, // Borde izquierdo con margen interior
-            gameH / 2 + 105 - textoIniciar.height / 2 - 10, // Borde superior con margen interior
-            textoIniciar.width + 24, // Ancho total de la caja sumando padding lateral
-            textoIniciar.height + 20 // Alto total de la caja sumando padding vertical
-        );
-
-        textBg.depth = 1; // Coloca la caja entre el velo general (0) y el texto (2)
-
-        //====================================================================================
-        //=================== TRANSICIÓN A ESCENANIVEL1 =====================================
-        //====================================================================================
-
-        var recomenzar = function () {
-            if (reiniciando) {
-                return; // Cancela si ya se inició el proceso de reinicio
-            }
-            reiniciando = true; // Marca el bloqueo de reentrada
-
-            // Destruye la música del nivel justo al continuar para evitar pistas duplicadas
-            if (escena.musicaNivel) {
-                escena.musicaNivel.stop(); // Detiene la reproducción actual
-                escena.musicaNivel.destroy(); // Libera el recurso de audio en Phaser
-                escena.musicaNivel = null; // Limpia la referencia local
-            }
-
-            var nivel = escena.scene.get(escena.escenaNivelKey); // Recupera la instancia del nivel de origen
-            if (nivel) {
-                nivel.musicaNivel1 = null; // Limpia referencia heredada de música si existía
-                nivel.gameOverActivo = false; // Restablece el flag de fin de partida del nivel
-            }
-
-            escena.scene.stop('GameOver'); // Cierra la escena superpuesta de Game Over
-            escena.scene.stop(escena.escenaNivelKey); // Detiene y limpia la instancia previa del nivel
-            escena.scene.start(escena.escenaNivelKey); // Lanza el nivel desde cero
+            escena.scene.stop('GameOver').stop(escena.escenaNivelKey).start(escena.escenaNivelKey); // Reinicia nivel
         };
 
-        this.input.once('pointerdown', recomenzar); // Reinicia al hacer el primer clic o toque
-        this.input.keyboard.once('keydown-SPACE', recomenzar); // Reinicia al pulsar ESPACIO una vez
+        this.input.once('pointerdown', recomenzar); // Reinicio por clic
+        this.input.keyboard.once('keydown-SPACE', recomenzar); // Reinicio por espacio
     }
 }

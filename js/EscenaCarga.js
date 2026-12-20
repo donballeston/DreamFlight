@@ -1,136 +1,99 @@
 //========================================================================================
-//===================PANTALLA DE CARGA (ESCENACARGA)======================================
+//=================== PANTALLA DE CARGA (ESCENACARGA) ====================================
 //========================================================================================
+
 class EscenaCarga extends Phaser.Scene {
-    // Registra la escena con la clave 'EscenaCarga'
+
     constructor() {
-        super({ key: 'EscenaCarga' });
+        super({ key: 'EscenaCarga' }); // Registra la escena
     }
 
-    // Prepara la barra de carga, escucha eventos y carga todos los assets del nivel
     preload() {
-        //================================================================================
-        //===================DISEÑO DE LA ESCENA (BARRA Y TEXTOS)=========================
-        //================================================================================
+        //--------------------------------------------------------------------------------
+        // Barra y textos de carga
+        //--------------------------------------------------------------------------------
 
-        // Dimensiones de la cámara para centrar los elementos de carga
-        var width = this.cameras.main.width;
-        var height = this.cameras.main.height;
+        var width = this.cameras.main.width; // Ancho de cámara
+        var height = this.cameras.main.height; // Alto de cámara
 
-        // Marco exterior y relleno de la barra de progreso
-        var progressBox = this.add.graphics();
-        var progressBar = this.add.graphics();
-        progressBox.fillStyle(0x222222, 0.8);
-        progressBox.fillRect(width / 2 - 160, height / 2 - 25, 320, 50);
+        var progressBox = this.add.graphics(); // Caja exterior
+        var progressBar = this.add.graphics(); // Relleno de progreso
+        progressBox.fillStyle(0x222222, 0.8); // Color de caja
+        progressBox.fillRect(width / 2 - 160, height / 2 - 25, 320, 50); // Dibuja caja
 
-        // Textos de estado, porcentaje y archivo actual
-        var loadingText = this.make.text({
-            x: width / 2,
-            y: height / 2 - 50,
-            text: 'Entrando en el sueño...',
-            style: { font: '20px monospace', fill: '#ffffff' }
-        }).setOrigin(0.5, 0.5);
+        var loadingText = this.make.text({ x: width / 2, y: height / 2 - 50, text: 'Cargando...', style: { font: '20px monospace', fill: '#ffffff' } }).setOrigin(0.5); // Texto estado
+        var percentText = this.make.text({ x: width / 2, y: height / 2 - 5, text: '0%', style: { font: '18px monospace', fill: '#000000' } }).setOrigin(0.5); // Porcentaje
+        var assetText = this.make.text({ x: width / 2, y: height / 2 + 50, text: '', style: { font: '18px monospace', fill: '#ffffff' } }).setOrigin(0.5); // Archivo actual
 
-        var percentText = this.make.text({
-            x: width / 2,
-            y: height / 2 - 5,
-            text: '0%',
-            style: { font: '18px monospace', fill: '#000000' }
-        }).setOrigin(0.5, 0.5);
+        //--------------------------------------------------------------------------------
+        // Eventos de progreso
+        //--------------------------------------------------------------------------------
 
-        var assetText = this.make.text({
-            x: width / 2,
-            y: height / 2 + 50,
-            text: '',
-            style: { font: '18px monospace', fill: '#ffffff' }
-        }).setOrigin(0.5, 0.5);
-
-        //================================================================================
-        //===================FUNCIONALIDAD DE LA ESCENA (EVENTOS DE CARGA)================
-        //================================================================================
-
-        // Actualiza porcentaje y ancho de la barra conforme avanza la descarga
-        this.load.on('progress', function (value) {
-            percentText.setText(parseInt(value * 100) + '%');
-            progressBar.clear();
-            progressBar.fillStyle(0xffffff, 1);
-            progressBar.fillRect(width / 2 - 150, height / 2 - 15, 300 * value, 30);
+        this.load.on('progress', (value) => {
+            percentText.setText(parseInt(value * 100) + '%'); // Actualiza %
+            progressBar.clear().fillStyle(0xffffff, 1).fillRect(width / 2 - 150, height / 2 - 15, 300 * value, 30); // Dibuja barra
         });
 
-        // Muestra la ruta del archivo que se está cargando en cada momento
-        this.load.on('fileprogress', function (file) {
-            assetText.setText('Loading asset: ' + file.src);
+        this.load.on('fileprogress', (file) => assetText.setText('Loading asset: ' + file.src)); // Ruta en carga
+
+        this.load.on('complete', () => {
+            progressBar.destroy(); progressBox.destroy(); loadingText.destroy(); percentText.destroy(); assetText.destroy(); // Limpia UI de carga
         });
 
-        // Limpia los objetos visuales de carga al terminar (no borra la caché de assets)
-        this.load.on('complete', function () {
-            progressBar.destroy();
-            progressBox.destroy();
-            loadingText.destroy();
-            percentText.destroy();
-            assetText.destroy();
-        });
+        //--------------------------------------------------------------------------------
+        // Fondos, mapas y atlas
+        //--------------------------------------------------------------------------------
 
-        //================================================================================
-        //===================CARGA REAL DE RECURSOS=======================================
-        //================================================================================
-        // Imágenes del fondo del nivel 1
-        this.load.image('bg1', 'assets/img/BG/bg1.png'); // Fondo 1
-        this.load.image('bg2', 'assets/img/BG/bg2.png'); // Fondo 2
-        this.load.image('bg3', 'assets/img/BG/bg3.png'); // Fondo 3
-        this.load.image('bg4', 'assets/img/BG/bg4.png'); // Fondo 4
-        // Imágenes del fondo del nivel 2
-        this.load.image('bg5', 'assets/img/BG_level2/sky.png'); // Fondo 1
-        this.load.image('bg6', 'assets/img/BG_level2/far-clouds.png'); // Fondo 2
-        this.load.image('bg7', 'assets/img/BG_level2/near-clouds.png'); // Fondo 3
-        this.load.image('bg8', 'assets/img/BG_level2/far-mountains.png'); // Fondo 4
-        this.load.image('bg9', 'assets/img/BG_level2/mountains.png'); // Fondo 5
-        this.load.image('bg10', 'assets/img/BG_level2/trees.png'); // Fondo 6
+        this.load.image('bg1', 'assets/img/BG/bg1.png'); // Fondo 1 nivel 1
+        this.load.image('bg2', 'assets/img/BG/bg2.png'); // Fondo 2 nivel 1
+        this.load.image('bg3', 'assets/img/BG/bg3.png'); // Fondo 3 nivel 1
+        this.load.image('bg4', 'assets/img/BG/bg4.png'); // Fondo 4 nivel 1
 
+        this.load.image('bg5', 'assets/img/BG_level2/sky.png'); // Fondo 1 nivel 2
+        this.load.image('bg6', 'assets/img/BG_level2/far-clouds.png'); // Fondo 2 nivel 2
+        this.load.image('bg7', 'assets/img/BG_level2/near-clouds.png'); // Fondo 3 nivel 2
+        this.load.image('bg8', 'assets/img/BG_level2/far-mountains.png'); // Fondo 4 nivel 2
+        this.load.image('bg9', 'assets/img/BG_level2/mountains.png'); // Fondo 5 nivel 2
+        this.load.image('bg10', 'assets/img/BG_level2/trees.png'); // Fondo 6 nivel 2
 
-        // Mapa hecho en Tiled y la imagen del suelo
-        this.load.tilemapTiledJSON('ocean_map', 'assets/maps/Ocean.json'); // Mapa EscenaNivel1 en JSON
-        this.load.tilemapTiledJSON('mountains_map', 'assets/maps/Mountains_map.json'); // Mapa EscenaNivel2 en JSON
-        this.load.image('ground', 'assets/img/Ground/atlas_ground.png'); // Imagen del suelo
+        this.load.tilemapTiledJSON('ocean_map', 'assets/maps/Ocean.json'); // Mapa nivel 1
+        this.load.tilemapTiledJSON('mountains_map', 'assets/maps/Mountains_map.json'); // Mapa nivel 2
+        this.load.image('ground', 'assets/img/Ground/atlas_ground.png'); // Suelo
 
-        // Hojas de sprites/atlas del personaje, checkpoints, pickups, enemigos y olas
-        this.load.image('portadaFondo', 'assets/img/BG_title/dreamFlight_title.png');
-        this.load.multiatlas('lua', 'assets/img/Player/LuaSpritesheet.json', 'assets/img/Player'); // Sprites de Lua
-        this.load.atlas('checkpoint', 'assets/img/Checkpoint/checkpoint_spritesheet.png', 'assets/img/Checkpoint/checkpoint_spritesheet.json'); // Sprites de checkpoints
-        this.load.atlas('pickupAura', 'assets/img/Pickups/pickupAura_spritesheet.png', 'assets/img/Pickups/pickupAura_spritesheet.json'); // Sprites de pickups
-        this.load.atlas('pickupWin', 'assets/img/Pickups/pickupWin_spritesheet.png', 'assets/img/Pickups/pickupWin_spritesheet.json'); // Sprites de pickups
-        this.load.atlas('enemy', 'assets/img/Enemies/Enemies.png', 'assets/img/Enemies/Enemies.json'); // Sprites de enemigos
-        this.load.atlas('waves', 'assets/img/Waves/waves_spritesheet.png', 'assets/img/Waves/waves_spritesheet.json'); // Sprites de olas
-        this.load.image('aura', 'assets/img/HUD/aura_icon.png');
-        this.load.image('corazon', 'assets/img/HUD/heart_icon.png');
-        // Imagen de la barra de impulso de vuelo
-        this.load.image('barraVuelo', 'assets/img/HUD/vueloImpulso_bar.png'); // Imagen de la barra de vuelo
-        // Música del juego
-        this.load.audio('musicaTitulo', 'assets/audio/Free Video Game Music - HeatleyBros - Crystal Cavern.mp3');
-        this.load.audio('musicaNivel1', 'assets/audio/Free Video Game Music - HeatleyBros - Ocean Palace.m4a')
+        this.load.image('portadaFondo', 'assets/img/BG_title/dreamFlight_title.png'); // Portada
+        this.load.multiatlas('lua', 'assets/img/Player/LuaSpritesheet.json', 'assets/img/Player'); // Atlas Lua
+        this.load.atlas('checkpoint', 'assets/img/Checkpoint/checkpoint_spritesheet.png', 'assets/img/Checkpoint/checkpoint_spritesheet.json'); // Atlas checkpoints
+        this.load.atlas('pickupAura', 'assets/img/Pickups/pickupAura_spritesheet.png', 'assets/img/Pickups/pickupAura_spritesheet.json'); // Atlas auras
+        this.load.atlas('pickupWin', 'assets/img/Pickups/pickupWin_spritesheet.png', 'assets/img/Pickups/pickupWin_spritesheet.json'); // Atlas meta
+        this.load.atlas('enemy', 'assets/img/Enemies/Enemies.png', 'assets/img/Enemies/Enemies.json'); // Atlas enemigos
+        this.load.atlas('waves', 'assets/img/Waves/waves_spritesheet.png', 'assets/img/Waves/waves_spritesheet.json'); // Atlas olas
+
+        //--------------------------------------------------------------------------------
+        // HUD y audio
+        //--------------------------------------------------------------------------------
+
+        this.load.image('aura', 'assets/img/HUD/aura_icon.png'); // Icono áurea
+        this.load.image('corazon', 'assets/img/HUD/heart_icon.png'); // Icono vida
+        this.load.image('barraVuelo', 'assets/img/HUD/vueloImpulso_bar.png'); // Barra vuelo
+        this.load.audio('musicaTitulo', 'assets/audio/Free Video Game Music - HeatleyBros - Crystal Cavern.mp3'); // Música título
+        this.load.audio('musicaNivel1', 'assets/audio/Free Video Game Music - HeatleyBros - Ocean Palace.m4a'); // Música niveles
     }
 
-    //====================================================================================
-    //===================BOTÓN EMPEZAR Y TRANSICIÓN A TÍTULO============================
-    //====================================================================================
-
-    // Muestra un botón simple para desbloquear el audio con un clic y pasar a EscenaTitulo
     create() {
-        var escena = this;
+        var width = this.cameras.main.width; // Ancho de cámara
+        var height = this.cameras.main.height; // Alto de cámara
 
-        // Creo el botón centrado con estilo mínimo
-        var boton = this.add.text(this.cameras.main.width / 2, this.cameras.main.height / 2, 'empezar', {
-            font: '28px monospace',
-            fill: '#d7ff74',
-            backgroundColor: '#081426',
-            padding: { x: 20, y: 12 }
-        });
-        boton.setOrigin(0.5, 0.5);
-        boton.setInteractive();
+        var entrar = () => {
+            
+            this.scene.start('EscenaTitulo'); // Entra al título desbloqueando audio
+        };
 
-        // Al pulsar, entro en EscenaTitulo ya con el audio desbloqueado
-        boton.once('pointerdown', function () {
-            escena.scene.start('EscenaTitulo');
-        });
+        var boton = this.add.text(width / 2, height / 2, 'Entra en el sueño', {
+            font: '28px monospace', fill: '#d7ff74', backgroundColor: '#081426', padding: { x: 20, y: 12 } // Estilo botón
+        }).setOrigin(0.5).setInteractive(); // Botón interactivo
+
+        boton.once('pointerdown', entrar); // Clic / toque
+        this.input.keyboard.once('keydown-SPACE', entrar); // Barra espaciadora
+        this.input.keyboard.once('keydown-ENTER', entrar); // Enter
     }
 }

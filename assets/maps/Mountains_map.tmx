@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="450" height="12" tilewidth="128" tileheight="128" infinite="0" nextlayerid="16" nextobjectid="521">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="450" height="12" tilewidth="128" tileheight="128" infinite="0" nextlayerid="16" nextobjectid="565">
  <editorsettings>
   <export target="Mountains_map.json" format="json"/>
  </editorsettings>
@@ -290,12 +290,28 @@
 </data>
  </layer>
  <objectgroup id="9" name="enemies">
-  <object id="432" gid="57" x="41472" y="896" width="128" height="256"/>
-  <object id="433" gid="57" x="42240" y="640" width="128" height="256"/>
-  <object id="434" gid="57" x="44288" y="512" width="128" height="256"/>
-  <object id="435" gid="57" x="44800" y="768" width="128" height="256"/>
-  <object id="436" gid="57" x="45440" y="1024" width="128" height="256"/>
-  <object id="437" gid="57" x="40704" y="1280" width="128" height="256"/>
+  <object id="432" gid="57" x="41472" y="1024" width="128" height="256"/>
+  <object id="434" gid="57" x="44032" y="512" width="128" height="256"/>
+  <object id="435" gid="57" x="44672" y="768" width="128" height="256"/>
+  <object id="436" gid="57" x="45568" y="1280" width="128" height="256"/>
+  <object id="437" gid="57" x="40576" y="1280" width="128" height="256"/>
+  <object id="545" gid="57" x="46336" y="1408" width="128" height="256"/>
+  <object id="547" gid="57" x="43648" y="512" width="128" height="256"/>
+  <object id="549" gid="57" x="42240" y="640" width="128" height="256"/>
+  <object id="551" gid="57" x="44416" y="640" width="128" height="256"/>
+  <object id="552" gid="57" x="45184" y="1024" width="128" height="256"/>
+  <object id="553" gid="57" x="45824" y="1280" width="128" height="256"/>
+  <object id="554" gid="57" x="44928" y="1024" width="128" height="256"/>
+  <object id="555" gid="57" x="47488" y="1152" width="128" height="256"/>
+  <object id="556" gid="57" x="49664" y="1152" width="128" height="256"/>
+  <object id="557" gid="57" x="51968" y="1024" width="128" height="256"/>
+  <object id="558" gid="57" x="52608" y="896" width="128" height="256"/>
+  <object id="559" gid="57" x="53120" y="896" width="128" height="256"/>
+  <object id="560" gid="57" x="51200" y="1152" width="128" height="256"/>
+  <object id="561" gid="57" x="49152" y="1024" width="128" height="256"/>
+  <object id="562" gid="57" x="50176" y="1280" width="128" height="256"/>
+  <object id="563" gid="57" x="48256" y="1024" width="128" height="256"/>
+  <object id="564" gid="57" x="46976" y="1280" width="128" height="256"/>
  </objectgroup>
  <objectgroup id="7" name="spawn">
   <object id="1" name="ºº" x="128" y="128">
@@ -337,17 +353,17 @@
   <object id="262" gid="34" x="15232" y="896" width="128" height="128"/>
   <object id="263" gid="34" x="11008" y="768" width="128" height="128"/>
   <object id="264" gid="34" x="12544" y="256" width="128" height="128"/>
-  <object id="265" gid="34" x="14720" y="1408" width="128" height="128"/>
+  <object id="265" gid="34" x="14720" y="1280" width="128" height="128"/>
   <object id="266" gid="34" x="15744" y="640" width="128" height="128"/>
   <object id="267" gid="34" x="16256" y="512" width="128" height="128"/>
   <object id="268" gid="34" x="16768" y="384" width="128" height="128"/>
   <object id="269" gid="34" x="17280" y="256" width="128" height="128"/>
-  <object id="270" gid="34" x="17920" y="128" width="128" height="128"/>
+  <object id="270" gid="34" x="17792" y="128" width="128" height="128"/>
   <object id="271" gid="34" x="18944" y="640" width="128" height="128"/>
   <object id="272" gid="34" x="19200" y="1024" width="128" height="128"/>
-  <object id="273" gid="34" x="19456" y="1408" width="128" height="128"/>
-  <object id="274" gid="34" x="19840" y="1536" width="128" height="128"/>
-  <object id="275" gid="34" x="20352" y="1408" width="128" height="128"/>
+  <object id="273" gid="34" x="19456" y="1280" width="128" height="128"/>
+  <object id="274" gid="34" x="19840" y="1408" width="128" height="128"/>
+  <object id="275" gid="34" x="20352" y="1280" width="128" height="128"/>
   <object id="276" gid="34" x="20992" y="1024" width="128" height="128"/>
   <object id="277" gid="34" x="21632" y="640" width="128" height="128"/>
   <object id="278" gid="34" x="23936" y="1408" width="128" height="128"/>
@@ -493,16 +509,37 @@
   <object id="511" gid="34" x="23552" y="1408" width="128" height="128"/>
   <object id="512" gid="34" x="23680" y="1408" width="128" height="128"/>
   <object id="513" gid="34" x="23808" y="1408" width="128" height="128"/>
-  <object id="514" gid="34" x="33536" y="256" width="128" height="128"/>
+  <object id="514" gid="34" x="33792" y="256" width="128" height="128"/>
   <object id="515" gid="34" x="48640" y="896" width="128" height="128"/>
   <object id="516" gid="34" x="48768" y="896" width="128" height="128"/>
   <object id="517" gid="34" x="50560" y="1152" width="128" height="128"/>
   <object id="518" gid="34" x="50688" y="1152" width="128" height="128"/>
   <object id="519" gid="34" x="53632" y="640" width="128" height="128"/>
   <object id="520" gid="34" x="53504" y="640" width="128" height="128"/>
+  <object id="521" gid="34" x="34176" y="384" width="128" height="128"/>
+  <object id="524" gid="34" x="34432" y="512" width="128" height="128"/>
+  <object id="525" gid="34" x="32512" y="128" width="128" height="128"/>
+  <object id="526" gid="34" x="33024" y="128" width="128" height="128"/>
+  <object id="528" gid="34" x="33536" y="128" width="128" height="128"/>
+  <object id="529" gid="34" x="24832" y="1024" width="128" height="128"/>
+  <object id="530" gid="34" x="24960" y="896" width="128" height="128"/>
+  <object id="531" gid="34" x="25088" y="768" width="128" height="128"/>
+  <object id="532" gid="34" x="25216" y="640" width="128" height="128"/>
+  <object id="533" gid="34" x="25216" y="512" width="128" height="128"/>
+  <object id="534" gid="34" x="25216" y="384" width="128" height="128"/>
+  <object id="535" gid="34" x="25088" y="256" width="128" height="128"/>
+  <object id="536" gid="34" x="24960" y="128" width="128" height="128"/>
+  <object id="537" gid="34" x="24704" y="128" width="128" height="128"/>
+  <object id="538" gid="34" x="24832" y="128" width="128" height="128"/>
+  <object id="539" gid="34" x="24576" y="256" width="128" height="128"/>
+  <object id="540" gid="34" x="24448" y="384" width="128" height="128"/>
+  <object id="541" gid="34" x="24448" y="512" width="128" height="128"/>
+  <object id="542" gid="34" x="24448" y="640" width="128" height="128"/>
+  <object id="543" gid="34" x="24576" y="768" width="128" height="128"/>
+  <object id="544" gid="34" x="24704" y="896" width="128" height="128"/>
  </objectgroup>
  <objectgroup id="10" name="pickupWin">
-  <object id="423" name="pickupWin" gid="118" x="56960" y="896" width="256" height="256"/>
+  <object id="423" name="pickupWin" gid="118" x="56960" y="640" width="256" height="256"/>
  </objectgroup>
  <objectgroup id="11" name="checkpoints">
   <object id="429" gid="84" x="22656" y="512" width="256" height="256"/>

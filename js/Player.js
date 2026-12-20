@@ -1,175 +1,66 @@
 //========================================================================================
-//===================MÓDULO DE LUA (CREACIÓN Y CONTROL)=================================
+//=================== MÓDULO DE LUA (CREACIÓN Y CONTROL) =================================
 //========================================================================================
 
-// Crea el sprite físico de Lua, su hitbox y sus animaciones
 function crearPlayer(scene, x, y) {
-    //================================================================
-    //==========Player================================================
-    //================================================================
+    //------------------------------------------------------------------------------------
+    // Sprite, física y hitbox
+    //------------------------------------------------------------------------------------
 
-    // Creo el sprite físico de Lua con su frame inicial
-    var player = scene.physics.add.sprite(x, y, 'lua', 'Lua_idle-0.png');
-    // Evito que salga de los límites del mundo
-    player.setCollideWorldBounds(true);
-    // Añado gravedad extra en el eje Y
-    player.body.setGravityY(300);
-    // Limito la velocidad máxima horizontal y vertical
-    player.body.setMaxVelocity(750, 750);
+    var player = scene.physics.add.sprite(x, y, 'lua', 'Lua_idle-0.png'); // Crea sprite de Lua
+    player.setCollideWorldBounds(true).body.setGravityY(300); // Límites y gravedad extra
+    player.body.setMaxVelocity(750, 750).setSize(70, 120, false).setOffset(30, 0); // Topes y hitbox ajustada
 
-    //================================================================
-    //===================HITBOX / COLLIDER AJUSTADO A LUA=============
-    //================================================================
+    //------------------------------------------------------------------------------------
+    // Animaciones
+    //------------------------------------------------------------------------------------
 
-    // Ajusto tamaño y posición de la caja de colisión
-    player.body.setSize(70, 120, false);
-    player.body.setOffset(30, 0);
-
-    //================================================================
-    //===================ANIMACIONES LUA==============================
-    //================================================================
-
-    // Creo las 4 animaciones ('idle', 'run', 'fly', 'fall') con 9 frames cada una
-    var estados = ['idle', 'run', 'fly', 'fall'];
-    for (var i = 0; i < estados.length; i++) {
-        var estado = estados[i];
-
-        // Evito duplicar claves en el AnimationManager global al reiniciar
-        if (scene.anims.exists(estado)) {
-            continue;
-        }
-
-        var framesEstado = scene.anims.generateFrameNames('lua', {
-            start: 0, // Frame inicial
-            end: 8, // Frame final
-            prefix: 'Lua_' + estado + '-', // Prefijo del frame
-            suffix: '.png' // Sufijo del frame
-        });
-
-        // Registro la animación en bucle
+    ['idle', 'run', 'fly', 'fall'].forEach(function (estado) {
+        if (scene.anims.exists(estado)) return; // Evita duplicados al reiniciar
         scene.anims.create({
-            key: estado,
-            frames: framesEstado,
-            frameRate: 10,
-            repeat: -1
+            key: estado, // Clave estado
+            frames: scene.anims.generateFrameNames('lua', { start: 0, end: 8, prefix: 'Lua_' + estado + '-', suffix: '.png' }), // Frames atlas
+            frameRate: 10, // Velocidad FPS
+            repeat: -1 // Bucle infinito
         });
-    }
+    });
 
-    //================================================================
-    //===================ANIMACIÓN AL INICIO=========================
-    //================================================================
+    player.anims.play('idle'); // Animación inicial
 
-    // Reproduzco la animación inicial
-    player.anims.play('idle');
-
-    // DEBUG: DETECTAR QUIÉN CAMBIA LAS ANIMACIONES
-    var playOriginal = player.anims.play.bind(player.anims);
-
-    player.anims.play = function (key, ignoreIfPlaying) {
-        var nombre = typeof key === 'string' ? key : key.key;
-        var actual = this.currentAnim ? this.currentAnim.key : null;
-
-        if (nombre !== actual) {
-            console.trace('[ANIMACIÓN LUA]', {
-                solicitada: nombre,
-                anterior: actual
-            });
-        }
-
-        return playOriginal(key, ignoreIfPlaying);
-    };
-
-    // Devuelvo el sprite creado
-    return player;
+    return player; // Devuelve Lua
 }
 
-//================================================================
-//=====================CONTROLES LUA==============================
-//================================================================
+//----------------------------------------------------------------------------------------
+// Controles
+//----------------------------------------------------------------------------------------
 
-// Registra las teclas A, D y ESPACIO
 function ControlesPlayer(scene) {
     return {
-        a: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A), // Mover izquierda
-        d: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D), // Mover derecha
-        space: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE) // Impulsar/volar
+        a: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A), // Izquierda
+        d: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D), // Derecha
+        space: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE) // Impulso
     };
 }
 
-//================================================================
-//=====================ACTUALIZACIÓN LUA==========================
-//================================================================
+//----------------------------------------------------------------------------------------
+// Actualización por fotograma
+//----------------------------------------------------------------------------------------
 
-// Actualiza movimiento horizontal, vuelo y animaciones de Lua
 function actualizarPlayer(player, controles, vuelo, velocidadX, opciones) {
-    //================================================================
-    //======================Estado físico de Lua======================
-    //================================================================
+    var contactoAbajo = player.body.touching.down || player.body.blocked.down; // Contacto inferior
+    var enSuelo = contactoAbajo && Math.abs(player.body.velocity.y) < 1; // Apoyada sin vertical
+    var puedeImpulsar = vuelo.puedeVolar; // Permiso de vuelo
+    var velX = velocidadX || player.velocidadX || 500; // Velocidad horizontal
 
-    // Compruebo si existe contacto inferior
-    var contactoAbajo = player.body.touching.down || player.body.blocked.down;
-    // Compruebo si realmente está apoyada y no está cayendo ni subiendo
-    var enSuelo = contactoAbajo && Math.abs(player.body.velocity.y) < 1;
-    // Compruebo si puede impulsar hacia arriba
-    var puedeImpulsar = vuelo.puedeVolar;
-    // Resuelvo velocidad horizontal efectiva
-    var velX = velocidadX || player.velocidadX || 500;
-    // Bandera para forzar modo vuelo
-    var soloVolar = !!(opciones && opciones.soloVolar);
+    if (controles.a.isDown) { player.setVelocityX(-velX); player.setFlipX(true); } // Mueve izquierda
+    else if (controles.d.isDown) { player.setVelocityX(velX); player.setFlipX(false); } // Mueve derecha
+    else player.setVelocityX(0); // Detiene horizontal
 
-    //================================================================
-    //======================Movimiento Lua HORIZONTAL=================
-    //================================================================
+    if (puedeImpulsar) player.setVelocityY(Math.max(-500, player.body.velocity.y - 32)); // Impulso vertical acotado
 
-    // Movimiento horizontal y volteo del sprite
-    if (controles.a.isDown) {
-        player.setVelocityX(-velX);
-        player.setFlipX(true);
-    } else if (controles.d.isDown) {
-        player.setVelocityX(velX);
-        player.setFlipX(false);
-    } else {
-        player.setVelocityX(0);
-    }
+    if (opciones?.soloVolar) { player.anims.play('fly', true); return; } // Modo vuelo forzado
 
-    //================================================================
-    //=====================Movimiento Lua VERTICAL (VUELO)============
-    //================================================================
-
-    // Impulso vertical con límite en -500 sin pisar el suelo si ya está asentada
-    if (puedeImpulsar) {
-        var nuevaVelY = player.body.velocity.y - 32;
-
-        if (nuevaVelY < -500) {
-            nuevaVelY = -500;
-        }
-
-        player.setVelocityY(nuevaVelY);
-    }
-
-    //================================================================
-    //==========================ANIMACIONES DE LUA====================
-    //================================================================
-
-    if (soloVolar) {
-        player.anims.play('fly', true);
-        return;
-    }
-
-    // Selección de animación según el estado físico
-    if (!enSuelo) {
-        var velocidadY = player.body.velocity.y;
-        var velocidadMaximaCaida = player.body.maxVelocity.y;
-
-        // Solo reproduzco FALL al alcanzar la velocidad máxima de caída
-        if (!puedeImpulsar && velocidadY >= velocidadMaximaCaida) {
-            player.anims.play('fall', true);
-        } else {
-            player.anims.play('fly', true);
-        }
-    } else if (Math.abs(player.body.velocity.x) > 10) {
-        player.anims.play('run', true);
-    } else {
-        player.anims.play('idle', true);
-    }
+    if (!enSuelo) player.anims.play(!puedeImpulsar && player.body.velocity.y >= player.body.maxVelocity.y ? 'fall' : 'fly', true); // Aire
+    else if (Math.abs(player.body.velocity.x) > 10) player.anims.play('run', true); // Corriendo
+    else player.anims.play('idle', true); // Quieta
 }
