@@ -103,7 +103,7 @@ EscenaTitulo.create = function () {
     luaVuelo.play('fly');
 
     // Audio y transición
-    var musicaTitulo = this.sound.add('musicaTitulo', { loop: true, volume: 0.2 });
+    var musicaTitulo = this.sound.add('musicaTitulo', { loop: true, volume: 1 });
     musicaTitulo.play();
 
     var escena = this;

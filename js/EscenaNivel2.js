@@ -75,7 +75,7 @@ class EscenaNivel2 extends Phaser.Scene {
         // PARTE 4: CÁMARA SIGUIENDO A LUA
         //--------------------------------------------------------------------------------
 
-        this.cameras.main.startFollow(this.lua, true, 1, 1); // Seguimiento directo de la cámara a Lua
+        this.cameras.main.startFollow(this.lua, true, 0.05, 0.05); // Seguimiento directo de la cámara a Lua
 
         // Sincroniza el parallax justo antes de dibujar cada cámara
         var escena = this;
@@ -151,40 +151,22 @@ class EscenaNivel2 extends Phaser.Scene {
             this.hud
         ); // Control de muertes, respawn y Game Over
 
+        
         //--------------------------------------------------------------------------------
         // PARTE 7: ÁUREAS (PICKUPS) Y VICTORIA
         //--------------------------------------------------------------------------------
 
-        this.victoria = new Victoria(this, this.lua, map, 'pickupWin', 'win', function (props) { // Crea la meta con cierre a GameOver
-            console.log('¡Victoria! Pasa al siguiente sueño', props); // Registra la victoria en consola
-            if (escena.gameOverActivo) return; // Evita lanzar GameOver dos veces
-            escena.gameOverActivo = true; // Marca el fin de partida como activo
-            if (escena.lua && escena.lua.body) { // Comprueba si Lua tiene cuerpo físico
-                escena.lua.setVelocity(0, 0); // Detiene el movimiento de Lua
-                escena.lua.body.enable = false; // Desactiva físicas en el cierre
-            }
-            if (typeof escena.mostrarGameOver === 'function') { // Comprueba si existe método propio
-                escena.mostrarGameOver(); // Ejecuta el cierre personalizado
-            } else { // Usa el flujo estándar de escenas
-                escena.scene.pause(escena.scene.key); // Pausa EscenaNivel2
-                escena.scene.launch('GameOver', { escenaNivel: escena.scene.key, musica: escena.musicaNivel2 }); // Pasa la referencia real de música del nivel 2
-            }
+
+        this.victoria = new Victoria(this, this.lua, map, 'pickupWin', 'win', () => { // Cierra el nivel 2 abriendo GameOver
+            if (escena.gameOverActivo) return; // Evita lanzar GameOver más de una vez
+            escena.gameOverActivo = true; // Marca el cierre de partida como activo
+            if (escena.lua?.body) { escena.lua.setVelocity(0, 0); escena.lua.body.enable = false; } // Detiene y bloquea la física de Lua
+            escena.scene.pause(escena.scene.key); // Pausa EscenaNivel2
+            escena.scene.launch('GameOver', { escenaNivel: escena.scene.key, musica: escena.musicaNivel1 }); // Abre GameOver manteniendo la música activa
         });
-
-        this.victoria.desbloquear(); // Habilita la meta al entrar en el nivel
-
-        this.pickups = new Pickups( // Crea el grupo de áureas coleccionables
-            this, // Escena actual
-            this.lua, // Jugador
-            map, // Mapa de Tiled
-            'pickupAura', // Capa de objetos en Tiled
-            'pickupAura', // Clave de textura/animación
-            this.impulso, // Sistema de vuelo
-            this.hud, // Marcador y vidas
-            this.victoria // Referencia a la meta
-        );
-
-
+        this.pickups = new Pickups(this, this.lua, map, 'pickupAura', 'pickupAura', this.impulso, this.hud); // Pickups independientes del desbloqueo de la meta
+        
+        
         // PARTE 8: ENEMIGOS DESDE TILED
 
         this.enemies = new Enemies(
@@ -202,31 +184,13 @@ class EscenaNivel2 extends Phaser.Scene {
         // PARTE 9: MÚSICA Y LIMPIEZA DE ESCENA
         //--------------------------------------------------------------------------------
 
-        this.sound.stopByKey('musicaNivel1'); // Corta cualquier instancia previa con esa clave antes de crear la nueva
 
-        var musicaNivel2 = this.sound.add('musicaNivel1', { loop: true, volume: 0.2 }); // Crea la pista de fondo del nivel 2
-        musicaNivel2.play(); // Inicia la reproducción
-
-        this.musicaNivel2 = musicaNivel2; // Guarda la referencia con el nombre que espera GameOver
-        this.musicaNivel1 = musicaNivel2; // Mantiene compatibilidad si algún gestor lee musicaNivel1
-
-        var destruyendoNivel2 = false; // Evita ejecutar la limpieza dos veces
-
-        var limpiarNivel2 = function () {
-            if (destruyendoNivel2) return; // Sale si ya se limpió
-            destruyendoNivel2 = true; // Marca limpieza en curso
-
-            renderer.off(Phaser.Renderer.Events.RENDER, actualizarParallaxRender); // Desconecta el evento del parallax
-
-            if (escena.musicaNivel2) { // Detiene y destruye la música del nivel 2
-                escena.musicaNivel2.stop(); // Para el audio
-                escena.musicaNivel2.destroy(); // Libera el recurso
-                escena.musicaNivel2 = null; // Limpia referencia
-            }
-            escena.musicaNivel1 = null; // Limpia alias por si quedó apuntando
-        };
-
-        this.events.once('shutdown', limpiarNivel2); // Limpia al cerrar o reiniciar la escena
+        var musicaNivel1 = this.sound.get('musicaNivel1');
+        if (!musicaNivel1) {
+            musicaNivel1 = this.sound.add('musicaNivel1', { loop: true, volume: 0.2 });
+            musicaNivel1.play();
+        }
+        this.musicaNivel1 = musicaNivel1;
     }
 
     //------------------------------------------------------------------------------------
@@ -248,5 +212,6 @@ class EscenaNivel2 extends Phaser.Scene {
 
             this.gestorVidas.recibirMuerte(this.lua); // Registra caída fuera del mapa
         }
+        this.enemies.actualizar();
     }
 }

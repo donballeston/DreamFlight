@@ -45,7 +45,21 @@ class EscenaNivel1 extends Phaser.Scene {
         this.velocidadLuaX = 500;
 
         // PARTE 4: CÁMARA SIGUIENDO A LUA
-        this.cameras.main.startFollow(this.lua, true, 1, 1);
+
+        this.cameras.main.startFollow(this.lua, true, 0.05, 0.05); // Seguimiento directo de la cámara a Lua
+
+        // Sincroniza el parallax justo antes de dibujar cada cámara
+        var escena = this;
+        var renderer = this.game.renderer;
+
+        var actualizarParallaxRender = function (sceneRender, cameraRender) {
+
+            // Comprueba que pertenece a esta escena y a su cámara principal
+            if (sceneRender === escena && cameraRender === escena.cameras.main) {
+
+                escena.parallax.actualizar(); // Actualiza las capas antes de dibujar el escenario
+            }
+        };
 
         // PARTE 5: COLISIONES EXACTAS DEL SUELO DESDE TILED
         var hitboxesTiled = this.physics.add.staticGroup();
@@ -90,26 +104,16 @@ class EscenaNivel1 extends Phaser.Scene {
             this.hud
         );
 
-        // PARTE 7: ÁUREAS (PICKUPS) Y VICTORIA
-       this.victoria = new Victoria(this, this.lua, map, 'pickupWin', 'win', function (props) { // Crea la meta con su callback
-            console.log('¡Victoria! Pasa al siguiente sueño', props); // Registra la victoria en consola
-            escena.scene.start('EscenaNivel2'); // Avanza al nivel 2
-        }); // Cierra la instancia de Victoria
 
-        this.pickups = new Pickups( // Crea el grupo de áureas coleccionables
-            this, // Escena actual
-            this.lua, // Jugador
-            map, // Mapa de Tiled
-            'pickupAura', // Capa de objetos en Tiled
-            'pickupAura', // Clave de textura/animación
-            this.impulso, // Sistema de vuelo
-            this.hud, // Marcador y vidas
-            this.victoria // Meta a desbloquear al completar
-        );
+        //----------------------------------------------------------------------------------------
+        // Parte 7 (meta siempre activa hacia Nivel 2)
+        //----------------------------------------------------------------------------------------
 
+        this.victoria = new Victoria(this, this.lua, map, 'pickupWin', 'win', () => this.scene.start('EscenaNivel2')); // Pasa al nivel 2 al tocar la meta
+        this.pickups = new Pickups(this, this.lua, map, 'pickupAura', 'pickupAura', this.impulso, this.hud); // Pickups independientes del desbloqueo de la meta
         
         // PARTE 8: ENEMIGOS DESDE TILED
-       
+
         this.enemies = new Enemies(
             this,
             this.lua,
@@ -120,25 +124,13 @@ class EscenaNivel1 extends Phaser.Scene {
         );
 
         // PARTE 9: MÚSICA
-        var musicaNivel1 = this.sound.add('musicaNivel1', { loop: true, volume: 0.2 });
-        musicaNivel1.play();
+        var musicaNivel1 = this.sound.get('musicaNivel1');
+        if (!musicaNivel1) {
+            musicaNivel1 = this.sound.add('musicaNivel1', { loop: true, volume: 0.2 });
+            musicaNivel1.play();
+        }
         this.musicaNivel1 = musicaNivel1;
 
-        var destruyendoNivel1 = false;
-        var limpiarNivel1 = function () {
-            if (destruyendoNivel1) {
-                return;
-            }
-            destruyendoNivel1 = true;
-
-            if (escena.musicaNivel1) {
-                escena.musicaNivel1.stop();
-                escena.musicaNivel1.destroy();
-                escena.musicaNivel1 = null;
-            }
-        };
-
-        this.events.once('shutdown', limpiarNivel1);
 
         // PARTE 10: OLAS DECORATIVAS DESDE TILED
         this.olas = new Olas(this, map);
