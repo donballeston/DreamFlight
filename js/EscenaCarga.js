@@ -79,9 +79,18 @@ class EscenaCarga extends Phaser.Scene {
         this.load.image('bg2', 'assets/img/BG/bg2.png'); // Fondo 2
         this.load.image('bg3', 'assets/img/BG/bg3.png'); // Fondo 3
         this.load.image('bg4', 'assets/img/BG/bg4.png'); // Fondo 4
+        // Imágenes del fondo del nivel 2
+        this.load.image('bg5', 'assets/img/BG_level2/sky.png'); // Fondo 1
+        this.load.image('bg6', 'assets/img/BG_level2/far-clouds.png'); // Fondo 2
+        this.load.image('bg7', 'assets/img/BG_level2/near-clouds.png'); // Fondo 3
+        this.load.image('bg8', 'assets/img/BG_level2/far-mountains.png'); // Fondo 4
+        this.load.image('bg9', 'assets/img/BG_level2/mountains.png'); // Fondo 5
+        this.load.image('bg10', 'assets/img/BG_level2/trees.png'); // Fondo 6
+
 
         // Mapa hecho en Tiled y la imagen del suelo
-        this.load.tilemapTiledJSON('ocean_map', 'assets/maps/Ocean.json'); // Mapa en JSON
+        this.load.tilemapTiledJSON('ocean_map', 'assets/maps/Ocean.json'); // Mapa EscenaNivel1 en JSON
+        this.load.tilemapTiledJSON('mountains_map', 'assets/maps/Mountains_map.json'); // Mapa EscenaNivel2 en JSON
         this.load.image('ground', 'assets/img/Ground/atlas_ground.png'); // Imagen del suelo
 
         // Hojas de sprites/atlas del personaje, checkpoints, pickups, enemigos y olas
@@ -98,10 +107,10 @@ class EscenaCarga extends Phaser.Scene {
         this.load.image('barraVuelo', 'assets/img/HUD/vueloImpulso_bar.png'); // Imagen de la barra de vuelo
         // Música del juego
         this.load.audio('musicaTitulo', 'assets/audio/Free Video Game Music - HeatleyBros - Crystal Cavern.mp3');
-        this.load.audio('musicaNivel1', 'assets/audio/Free Video Game Music - HeatleyBros - Day Dream.m4a')
+        this.load.audio('musicaNivel1', 'assets/audio/Free Video Game Music - HeatleyBros - Ocean Palace.m4a')
     }
 
-//====================================================================================
+    //====================================================================================
     //===================BOTÓN EMPEZAR Y TRANSICIÓN A TÍTULO============================
     //====================================================================================
 

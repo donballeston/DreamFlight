@@ -1,90 +1,70 @@
+//========================================================================================
+//============================== GESTOR DE VIDAS =========================================
+//========================================================================================
+
 class GestorVidas {
 
+    //------------------------------------------------------------------------------------
+    // Iniciar estado y HUD
+    //------------------------------------------------------------------------------------
+
     constructor(escena, jugador, spawn, maxMuertes, hud) {
+        this.escena = escena; // Guarda la escena actual para físicas, temporizadores y cambios de escena
+        this.jugador = jugador; // Guarda la referencia principal al jugador
+        this.spawn = spawn; // Guarda el gestor de spawn/checkpoints para reapariciones
+        this.hud = hud; // Guarda el HUD para sincronizar las vidas visibles
 
-        // Guardo las referencias principales
-        this.escena = escena;
-        this.jugador = jugador;
-        this.spawn = spawn;
-        this.hud = hud;
+        this.maxMuertes = maxMuertes || 5; // Fija el límite de muertes antes de Game Over (5 por defecto)
+        this.muertes = 0; // Inicializa el contador acumulado de muertes
+        this.invulnerable = false; // Evita contar múltiples golpes seguidos en el mismo impacto
+        this.duracionInvulnerabilidad = 1000; // Tiempo en milisegundos de protección tras recibir daño
+        this.gameOverDisparado = false; // Evita lanzar Game Over más de una vez
 
-        // Máximo de muertes antes de Game Over (5 por defecto)
-        if (maxMuertes) {
-            this.maxMuertes = maxMuertes;
-        } else {
-            this.maxMuertes = 5;
-        }
-
-        // Contador de muertes actual
-        this.muertes = 0;
-
-        // Evita que cuente varias muertes seguidas en un mismo golpe
-        this.invulnerable = false;
-        this.duracionInvulnerabilidad = 1000;
-
-        // Evita disparar Game Over más de una vez en el mismo fotograma
-        this.gameOverDisparado = false;
-
-        // Al empezar, muestro todas las vidas en el HUD
-        if (this.hud) {
-            this.hud.actualizarVidas(this.maxMuertes);
-        }
+        this.hud?.actualizarVidas(this.maxMuertes); // Muestra todas las vidas iniciales en el HUD
     }
 
-    //============================================================
-    //====================== REGISTRAR MUERTE ====================
-    //============================================================
+    //------------------------------------------------------------------------------------
+    // Registro de muerte, respawn y Game Over
+    //------------------------------------------------------------------------------------
 
     recibirMuerte(jugador) {
-        var gestor = this;
+        if (this.gameOverDisparado || this.invulnerable) return; // Ignora el golpe si ya cerró la partida o está protegido
 
-        // Si ya se disparó Game Over o está invulnerable, no hago nada
-        if (this.gameOverDisparado || this.invulnerable) {
-            return;
-        }
+        this.invulnerable = true; // Activa la ventana temporal de invulnerabilidad
+        this.muertes++; // Incrementa el contador de muertes
 
-        this.invulnerable = true;
+        var vidasRestantes = this.maxMuertes - this.muertes; // Calcula cuántas vidas quedan disponibles
+        this.hud?.actualizarVidas(vidasRestantes); // Refresca los corazones o indicadores en el HUD
 
-        // Sumo 1 muerte
-        this.muertes = this.muertes + 1;
+        console.log('Muertes de Lua: ' + this.muertes + '/' + this.maxMuertes); // Registra el progreso de muertes en consola
 
-        // Calculo cuántas vidas quedan y actualizo los corazones del HUD
-        var vidasRestantes = this.maxMuertes - this.muertes;
-        if (this.hud) {
-            this.hud.actualizarVidas(vidasRestantes);
-        }
+        if (this.muertes >= this.maxMuertes) { // Comprueba si se agotaron todas las vidas
+            this.gameOverDisparado = true; // Bloquea nuevos disparos de Game Over
 
-        console.log('Muertes de Lua: ' + this.muertes + '/' + this.maxMuertes);
-
-        // Si ha llegado al límite de muertes, paralizo el nivel y superpongo GameOver
-        if (this.muertes >= this.maxMuertes) {
-            this.gameOverDisparado = true;
-
-            if (jugador && jugador.body) {
-                jugador.setVelocity(0, 0);
-                jugador.body.enable = false;
+            var objetivo = jugador || this.jugador; // Usa el jugador recibido o el guardado en la clase
+            if (objetivo?.body) { // Comprueba que exista cuerpo físico antes de bloquearlo
+                objetivo.setVelocity(0, 0); // Detiene cualquier inercia de movimiento
+                objetivo.body.enable = false; // Desactiva la física del jugador al terminar
             }
 
-            if (this.escena && typeof this.escena.mostrarGameOver === 'function') {
-                this.escena.mostrarGameOver();
-            } else {
-                this.escena.scene.pause(this.escena.scene.key);
-                this.escena.scene.launch('GameOver', {
-                    escenaNivel: this.escena.scene.key,
-                    musica: this.escena.musicaNivel1
+            var escena = this.escena; // Conserva referencia corta a la escena
+            if (typeof escena?.mostrarGameOver === 'function') { // Prioriza un cierre propio si la escena lo define
+                escena.mostrarGameOver(); // Ejecuta el método personalizado de Game Over
+            } else if (escena) { // Usa el flujo estándar de pausa y superposición
+                escena.scene.pause(escena.scene.key); // Congela el nivel actual
+                escena.scene.launch('GameOver', { // Lanza la pantalla de Game Over con su contexto
+                    escenaNivel: escena.scene.key, // Identifica qué nivel debe reiniciarse
+                    musica: escena.musicaNivel2 || escena.musicaNivel1 || null // Pasa la pista activa del nivel si existe
                 });
             }
-            return;
+            return; // Sale para no hacer respawn tras perder
         }
 
-        // Si aún le quedan vidas, devuelvo a Lua al spawn o último checkpoint
-        if (this.spawn) {
-            this.spawn.respawn(jugador);
-        }
+        this.spawn?.respawn(jugador || this.jugador); // Devuelve a Lua al spawn inicial o último checkpoint
 
-        // Tras un segundo, vuelvo a permitir que reciba daño
-        this.escena.time.delayedCall(this.duracionInvulnerabilidad, function () {
-            gestor.invulnerable = false;
+        var gestor = this; // Guarda referencia para el callback del temporizador
+        this.escena.time.delayedCall(this.duracionInvulnerabilidad, function () { // Programa el fin de la invulnerabilidad
+            gestor.invulnerable = false; // Restaura la capacidad de recibir daño
         });
     }
 }

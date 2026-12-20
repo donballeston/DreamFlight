@@ -73,8 +73,9 @@ class VueloImpulso {
         this.puedeVolar = false;
 
         // Comprueba si el jugador está apoyado en suelo o superficie sólida
-        var enSuelo = this.jugador.body.touching.down || this.jugador.body.blocked.down;
-        if (enSuelo) this.bloqueado = false;
+        var contactoAbajo = this.jugador.body.touching.down || this.jugador.body.blocked.down;
+
+        var enSuelo = contactoAbajo && Math.abs(this.jugador.body.velocity.y) < 1; if (enSuelo) this.bloqueado = false;
 
         // Gasta energía mientras se pulsa ESPACIO en el aire y no está bloqueado
         if (this.space.isDown && !this.bloqueado && this.energia > 0) {
@@ -85,7 +86,7 @@ class VueloImpulso {
             } else {
                 this.puedeVolar = true;
             }
-        // Si no está impulsando pero sí está en el suelo, recupera energía poco a poco
+            // Si no está impulsando pero sí está en el suelo, recupera energía poco a poco
         } else if (enSuelo) {
             this.energia = this.energia + (this.maxEnergia / this.tiempoRecarga) * delta;
             if (this.energia > this.maxEnergia) this.energia = this.maxEnergia;
