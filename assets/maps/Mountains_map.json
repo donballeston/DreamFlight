@@ -1,4 +1,12 @@
 { "compressionlevel":-1,
+ "editorsettings":
+    {
+     "export":
+        {
+         "format":"json",
+         "target":"Mountains_map.json"
+        }
+    },
  "height":12,
  "infinite":false,
  "layers":[
@@ -394,6 +402,136 @@
                  "width":128,
                  "x":46976,
                  "y":1280
+                }, 
+                {
+                 "gid":57,
+                 "height":256,
+                 "id":568,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":128,
+                 "x":52992,
+                 "y":896
+                }, 
+                {
+                 "gid":57,
+                 "height":256,
+                 "id":569,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":128,
+                 "x":52352,
+                 "y":896
+                }, 
+                {
+                 "gid":57,
+                 "height":256,
+                 "id":570,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":128,
+                 "x":51584,
+                 "y":1152
+                }, 
+                {
+                 "gid":57,
+                 "height":256,
+                 "id":571,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":128,
+                 "x":49920,
+                 "y":1280
+                }, 
+                {
+                 "gid":57,
+                 "height":256,
+                 "id":572,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":128,
+                 "x":49408,
+                 "y":1152
+                }, 
+                {
+                 "gid":57,
+                 "height":256,
+                 "id":573,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":128,
+                 "x":47872,
+                 "y":1152
+                }, 
+                {
+                 "gid":57,
+                 "height":256,
+                 "id":574,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":128,
+                 "x":23936,
+                 "y":1280
+                }, 
+                {
+                 "gid":57,
+                 "height":256,
+                 "id":575,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":128,
+                 "x":25856,
+                 "y":1280
+                }, 
+                {
+                 "gid":57,
+                 "height":256,
+                 "id":576,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":128,
+                 "x":16512,
+                 "y":1280
+                }, 
+                {
+                 "gid":57,
+                 "height":256,
+                 "id":578,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":128,
+                 "x":14592,
+                 "y":1408
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -1572,7 +1710,7 @@
                  "visible":true,
                  "width":128,
                  "x":29056,
-                 "y":1280
+                 "y":1408
                 }, 
                 {
                  "gid":34,
@@ -1585,7 +1723,7 @@
                  "visible":true,
                  "width":128,
                  "x":29184,
-                 "y":1280
+                 "y":1408
                 }, 
                 {
                  "gid":34,
@@ -1668,32 +1806,6 @@
                 {
                  "gid":34,
                  "height":128,
-                 "id":328,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":30336,
-                 "y":1152
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":329,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":30592,
-                 "y":1024
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
                  "id":330,
                  "name":"",
                  "opacity":1,
@@ -1703,32 +1815,6 @@
                  "width":128,
                  "x":30848,
                  "y":896
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":331,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":31104,
-                 "y":768
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":332,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":31360,
-                 "y":640
                 }, 
                 {
                  "gid":34,
@@ -1746,45 +1832,6 @@
                 {
                  "gid":34,
                  "height":128,
-                 "id":334,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":31872,
-                 "y":384
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":335,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":32128,
-                 "y":256
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":336,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":34688,
-                 "y":768
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
                  "id":337,
                  "name":"",
                  "opacity":1,
@@ -1793,19 +1840,6 @@
                  "visible":true,
                  "width":128,
                  "x":34816,
-                 "y":896
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":338,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":34944,
                  "y":896
                 }, 
                 {
@@ -1824,32 +1858,6 @@
                 {
                  "gid":34,
                  "height":128,
-                 "id":340,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":35200,
-                 "y":1024
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":341,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":35328,
-                 "y":1024
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
                  "id":342,
                  "name":"",
                  "opacity":1,
@@ -1858,110 +1866,6 @@
                  "visible":true,
                  "width":128,
                  "x":35456,
-                 "y":1152
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":343,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":35584,
-                 "y":1152
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":344,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":35712,
-                 "y":1152
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":345,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":35840,
-                 "y":1152
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":346,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":35968,
-                 "y":1152
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":347,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":36096,
-                 "y":1152
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":349,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":36224,
-                 "y":1152
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":351,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":36352,
-                 "y":1152
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":352,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":36480,
                  "y":1152
                 }, 
                 {
@@ -1980,32 +1884,6 @@
                 {
                  "gid":34,
                  "height":128,
-                 "id":357,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":36736,
-                 "y":1024
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":366,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":36864,
-                 "y":1024
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
                  "id":368,
                  "name":"",
                  "opacity":1,
@@ -2015,45 +1893,6 @@
                  "width":128,
                  "x":36992,
                  "y":896
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":369,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":36992,
-                 "y":1024
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":370,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":37120,
-                 "y":896
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":371,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":37120,
-                 "y":768
                 }, 
                 {
                  "gid":34,
@@ -2071,45 +1910,6 @@
                 {
                  "gid":34,
                  "height":128,
-                 "id":373,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":37248,
-                 "y":896
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":374,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":37376,
-                 "y":896
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":376,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":37504,
-                 "y":1024
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
                  "id":377,
                  "name":"",
                  "opacity":1,
@@ -2123,45 +1923,6 @@
                 {
                  "gid":34,
                  "height":128,
-                 "id":378,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":37632,
-                 "y":1024
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":380,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":37760,
-                 "y":1152
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":381,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":37760,
-                 "y":1024
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
                  "id":383,
                  "name":"",
                  "opacity":1,
@@ -2171,58 +1932,6 @@
                  "width":128,
                  "x":37888,
                  "y":1152
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":384,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":38016,
-                 "y":1152
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":385,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":38016,
-                 "y":1280
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":387,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":38144,
-                 "y":1280
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":389,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":38272,
-                 "y":1280
                 }, 
                 {
                  "gid":34,
@@ -2331,45 +2040,6 @@
                 {
                  "gid":34,
                  "height":128,
-                 "id":412,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":39296,
-                 "y":1280
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":413,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":38912,
-                 "y":1280
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":414,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":38656,
-                 "y":1280
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
                  "id":415,
                  "name":"",
                  "opacity":1,
@@ -2429,7 +2099,7 @@
                  "type":"",
                  "visible":true,
                  "width":128,
-                 "x":50432,
+                 "x":50560,
                  "y":1152
                 }, 
                 {
@@ -2903,19 +2573,6 @@
                 {
                  "gid":34,
                  "height":128,
-                 "id":514,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":33792,
-                 "y":256
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
                  "id":515,
                  "name":"",
                  "opacity":1,
@@ -2949,7 +2606,7 @@
                  "type":"",
                  "visible":true,
                  "width":128,
-                 "x":50560,
+                 "x":50688,
                  "y":1152
                 }, 
                 {
@@ -2962,7 +2619,7 @@
                  "type":"",
                  "visible":true,
                  "width":128,
-                 "x":50688,
+                 "x":50816,
                  "y":1152
                 }, 
                 {
@@ -2994,19 +2651,6 @@
                 {
                  "gid":34,
                  "height":128,
-                 "id":521,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":34176,
-                 "y":384
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
                  "id":524,
                  "name":"",
                  "opacity":1,
@@ -3028,20 +2672,7 @@
                  "visible":true,
                  "width":128,
                  "x":32512,
-                 "y":128
-                }, 
-                {
-                 "gid":34,
-                 "height":128,
-                 "id":526,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":128,
-                 "x":33024,
-                 "y":128
+                 "y":256
                 }, 
                 {
                  "gid":34,
@@ -3054,7 +2685,7 @@
                  "visible":true,
                  "width":128,
                  "x":33536,
-                 "y":128
+                 "y":256
                 }, 
                 {
                  "gid":34,
@@ -3337,6 +2968,19 @@
                  "width":256,
                  "x":13568,
                  "y":768
+                }, 
+                {
+                 "gid":84,
+                 "height":256,
+                 "id":567,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":256,
+                 "x":39040,
+                 "y":1408
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -3345,7 +2989,7 @@
          "y":0
         }],
  "nextlayerid":16,
- "nextobjectid":565,
+ "nextobjectid":579,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",
@@ -3368,7 +3012,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":3,
                      "name":"",
                      "objects":[
                             {
@@ -3629,7 +3272,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -3760,7 +3402,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {

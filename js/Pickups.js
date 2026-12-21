@@ -5,7 +5,7 @@
 class Pickups {
 
     //------------------------------------------------------------------------------------
-    // Grupo, animación y colisiones
+    // Constructor: prepara grupo, animación, objetos de Tiled y colisión
     //------------------------------------------------------------------------------------
 
     constructor(escena, jugador, map, nombreCapa, animKey, vuelo, hud) {
@@ -16,27 +16,12 @@ class Pickups {
 
         var claveAnim = animKey || 'pickupAura'; // Clave por defecto
         this.asegurarAnimacion(escena, claveAnim); // Registra animación si no existe
-
-        var objetos = map.getObjectLayer(nombreCapa)?.objects || []; // Objetos de Tiled
-        hud?.setTotalAureas(objetos.length); // Sincroniza total en HUD
-
-        for (var i = 0; i < objetos.length; i++) {
-            var item = this.grupo.create(objetos[i].x, objetos[i].y, claveAnim); // Crea el pickup
-            item.setData('guardada', false).setData('recogida', false); // Estados iniciales
-            if (escena.anims.exists(claveAnim)) item.play(claveAnim); // Inicia animación en bucle
-        }
-
-        escena.physics.add.overlap(jugador, this.grupo, function (lua, aura) {
-            if (aura.getData('recogida')) return; // Evita doble conteo
-            aura.setData('recogida', true); // Marca recogida
-            vuelo?.recargar(); // Recarga vuelo de Lua
-            hud?.sumarAurea(1); // Suma al marcador
-            aura.disableBody(true, true); // Oculta para restaurar en checkpoint
-        });
+        this.crearObjetosTiled(escena, map, nombreCapa, claveAnim); // Instancia pickups desde Tiled
+        this.configurarRecogida(escena, jugador, vuelo, hud); // Conecta overlap y sonido
     }
 
     //------------------------------------------------------------------------------------
-    // Animación
+    // 1. Animación y objetos desde Tiled
     //------------------------------------------------------------------------------------
 
     asegurarAnimacion(escena, claveAnim) {
@@ -51,12 +36,46 @@ class Pickups {
         });
     }
 
+    crearObjetosTiled(escena, map, nombreCapa, claveAnim) {
+        var objetos = map.getObjectLayer(nombreCapa)?.objects || []; // Objetos de Tiled
+        this.hud?.setTotalAureas(objetos.length); // Sincroniza total en HUD
+
+        for (var i = 0; i < objetos.length; i++) {
+            var item = this.grupo.create(objetos[i].x, objetos[i].y, claveAnim); // Crea el pickup
+            item.setData('guardada', false).setData('recogida', false); // Estados iniciales
+            if (escena.anims.exists(claveAnim)) item.play(claveAnim); // Inicia animación en bucle
+        }
+    }
+
     //------------------------------------------------------------------------------------
-    // Checkpoints
+    // 2. Recogida y audio
+    //------------------------------------------------------------------------------------
+
+    configurarRecogida(escena, jugador, vuelo, hud) {
+        var self = this; // Referencia a Pickups dentro del callback
+
+        escena.physics.add.overlap(jugador, this.grupo, function (lua, aura) {
+            if (aura.getData('recogida')) return; // Evita doble conteo
+            aura.setData('recogida', true); // Marca recogida
+
+            if (self.escena.cache.audio.exists('pickup_aura')) {
+                self.escena.sound.play('pickup_aura', { volume: 1 }); // Reproduce SFX
+            }
+
+            vuelo?.recargar(); // Recarga vuelo de Lua
+            hud?.sumarAurea(1); // Suma al marcador
+            aura.disableBody(true, true); // Oculta para restaurar en checkpoint
+        });
+    }
+
+    //------------------------------------------------------------------------------------
+    // 3. Checkpoints
     //------------------------------------------------------------------------------------
 
     guardarCheckpoint() {
-        this.grupo.getChildren().forEach(function (item) { if (item.getData('recogida')) item.setData('guardada', true); }); // Consolida recogidas
+        this.grupo.getChildren().forEach(function (item) {
+            if (item.getData('recogida')) item.setData('guardada', true); // Consolida recogidas
+        });
         this.guardadas = this.hud.aureas; // Guarda contador actual
     }
 
@@ -68,6 +87,6 @@ class Pickups {
             else item.enableBody(true, item.x, item.y, true, true); // Reactiva pendientes
         });
         this.hud.aureas = this.guardadas; // Restaura marcador
-        this.hud.actualizarTexto?.(); // Refresca texto si existe
+        if (this.hud.textoAureas) this.hud.textoAureas.setText(this.hud.aureas + '/' + this.hud.totalAureas); // Refresca texto
     }
 }

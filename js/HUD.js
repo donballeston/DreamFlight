@@ -5,67 +5,118 @@
 class HUD {
 
     //------------------------------------------------------------------------------------
-    // Construcción y escalado
+    // Constructor: guarda estado y crea los elementos del HUD
     //------------------------------------------------------------------------------------
 
     constructor(escena, totalAureas, x, y, maxVidas) {
-        this.escena = escena; // Escena actual
-        this.totalAureas = totalAureas || 0; // Total áureas
-        this.aureas = 0; // Recogidas
-        this.x = x || 20; // Margen X
-        this.y = y || 20; // Margen Y
-        this.maxVidas = maxVidas || 5; // Vidas máximas
-        this.vidasActuales = this.maxVidas; // Vidas actuales
+        this.escena = escena; // Escena actual donde se dibuja el HUD
+        this.totalAureas = totalAureas || 0; // Total de áureas disponibles en el nivel
+        this.aureas = 0; // Áureas recogidas hasta el momento
+        this.x = x || 20; // Margen horizontal base en pantalla
+        this.y = y || 20; // Margen vertical base en pantalla
+        this.maxVidas = maxVidas || 5; // Número máximo de vidas/corazones
+        this.vidasActuales = this.maxVidas; // Vidas actuales al empezar
 
-        var zoom = escena.cameras.main.zoom; // Zoom cámara
-        var escalaIcono = 0.25 / zoom; // Escala iconos
-        var escalaTexto = 1 / zoom; // Escala texto
+        this.crearMarcadorAureas(); // Crea icono y texto del contador de áureas
+        this.crearCorazones(); // Crea la fila de corazones de vida
+    }
 
-        var posPuntos = this.calcularPosicion(this.x, this.y + 45); // Posición marcador
-        this.iconoAura = escena.add.image(posPuntos.x, posPuntos.y, 'aura').setOrigin(0, 0.5).setScrollFactor(0).setDepth(100).setScale(escalaIcono); // Icono áurea
-        this.textoAureas = escena.add.text(posPuntos.x + this.iconoAura.displayWidth + (12 / zoom), posPuntos.y, this.formatearTexto(), {
-            fontFamily: 'monospace', fontSize: '28px', color: '#fff3a1', stroke: '#000000', strokeThickness: 5 // Estilo marcador
-        }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(100).setScale(escalaTexto); // Texto marcador
+    //------------------------------------------------------------------------------------
+    // 1. Marcador de áureas y fila de corazones
+    //------------------------------------------------------------------------------------
 
-        var posCorazones = this.calcularPosicion(this.x, this.y + 90); // Fila corazones
-        var separacion = (128 * escalaIcono) + (8 / zoom); // Espaciado
-        this.corazones = []; // Array vidas
+    crearMarcadorAureas() {
+        var zoom = this.escena.cameras.main.zoom; // Zoom actual de la cámara
+        var escalaIcono = 0.25 / zoom; // Compensa el zoom para mantener el tamaño visual del icono
+        var escalaTexto = 1 / zoom; // Compensa el zoom para mantener el tamaño del texto
+        var pos = this.calcularPosicion(this.x, this.y + 45); // Posición ajustada del marcador
 
-        for (var i = 0; i < this.maxVidas; i++) {
-            this.corazones.push(escena.add.image(posCorazones.x + (i * separacion), posCorazones.y, 'corazon').setOrigin(0, 0.5).setScrollFactor(0).setDepth(100).setScale(escalaIcono)); // Crea corazón
+        this.iconoAura = this.escena.add.image(pos.x, pos.y, 'aura') // Icono de áurea fijo en pantalla
+            .setOrigin(0, 0.5)
+            .setScrollFactor(0)
+            .setDepth(100)
+            .setScale(escalaIcono);
+
+        this.textoAureas = this.escena.add.text( // Contador numérico junto al icono
+            pos.x + this.iconoAura.displayWidth + (12 / zoom),
+            pos.y,
+            this.formatearTexto(),
+            {
+                fontFamily: 'monospace',
+                fontSize: '28px',
+                color: '#fff3a1',
+                stroke: '#000000',
+                strokeThickness: 5
+            }
+        ).setOrigin(0, 0.5).setScrollFactor(0).setDepth(100).setScale(escalaTexto);
+    }
+
+    crearCorazones() {
+        var zoom = this.escena.cameras.main.zoom; // Zoom actual de la cámara
+        var escalaIcono = 0.25 / zoom; // Misma escala que el icono de áurea
+        var pos = this.calcularPosicion(this.x, this.y + 90); // Fila situada debajo del marcador
+        var separacion = (128 * escalaIcono) + (8 / zoom); // Distancia entre corazones
+
+        this.corazones = []; // Guarda las imágenes de cada vida
+
+        for (var i = 0; i < this.maxVidas; i++) { // Crea un corazón por cada vida máxima
+            var corazon = this.escena.add.image(pos.x + (i * separacion), pos.y, 'corazon')
+                .setOrigin(0, 0.5)
+                .setScrollFactor(0)
+                .setDepth(100)
+                .setScale(escalaIcono);
+            this.corazones.push(corazon);
         }
     }
 
     //------------------------------------------------------------------------------------
-    // Coordenadas y contador
+    // 2. Cálculo de coordenadas con zoom
     //------------------------------------------------------------------------------------
 
     calcularPosicion(pantallaX, pantallaY) {
-        var cam = this.escena.cameras.main; // Cámara activa
-        return { x: cam.width / 2 + (pantallaX - cam.width / 2) / cam.zoom, y: cam.height / 2 + (pantallaY - cam.height / 2) / cam.zoom }; // Ajuste zoom
+        var cam = this.escena.cameras.main; // Cámara principal de la escena
+        return {
+            x: cam.width / 2 + (pantallaX - cam.width / 2) / cam.zoom, // Ajusta X según el zoom
+            y: cam.height / 2 + (pantallaY - cam.height / 2) / cam.zoom // Ajusta Y según el zoom
+        };
     }
 
+    //------------------------------------------------------------------------------------
+    // 3. Actualización de áureas
+    //------------------------------------------------------------------------------------
+
     formatearTexto() {
-        return this.aureas + '/' + this.totalAureas; // Formato contador
+        return this.aureas + '/' + this.totalAureas; // Texto tipo "0/10"
+    }
+
+    refrescarAureas() {
+        this.textoAureas.setText(this.formatearTexto()); // Redibuja el contador en pantalla
     }
 
     setTotalAureas(total) {
-        this.totalAureas = total; // Fija total
-        this.textoAureas.setText(this.formatearTexto()); // Refresca texto
+        this.totalAureas = total; // Establece el total del nivel
+        this.refrescarAureas(); // Actualiza el texto mostrado
     }
 
-    sumarAurea(cantidad = 1) {
-        this.aureas += cantidad; // Suma áureas
-        this.textoAureas.setText(this.formatearTexto()); // Refresca texto
+    sumarAurea(cantidad) {
+        var suma = (cantidad === undefined) ? 1 : cantidad; // Suma 1 por defecto si no se pasa cantidad
+        this.aureas += suma; // Acumula áureas recogidas
+        this.refrescarAureas(); // Actualiza el texto mostrado
     }
 
     resetear() {
-        this.aureas = 0; // Reinicia contador
-        this.textoAureas.setText(this.formatearTexto()); // Refresca texto
+        this.aureas = 0; // Reinicia el contador de áureas
+        this.refrescarAureas(); // Actualiza el texto mostrado
     }
 
+    //------------------------------------------------------------------------------------
+    // 4. Actualización de vidas
+    //------------------------------------------------------------------------------------
+
     actualizarVidas(vidasRestantes) {
-        this.vidasActuales = Math.max(0, Math.min(this.maxVidas, vidasRestantes)); // Limita rango
-        for (var i = 0; i < this.corazones.length; i++) this.corazones[i].setVisible(i < this.vidasActuales); // Muestra/oculta vidas
+        this.vidasActuales = Math.max(0, Math.min(this.maxVidas, vidasRestantes)); // Limita entre 0 y el máximo
+        for (var i = 0; i < this.corazones.length; i++) { // Recorre todos los corazones
+            this.corazones[i].setVisible(i < this.vidasActuales); // Muestra solo las vidas restantes
+        }
     }
 }

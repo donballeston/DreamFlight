@@ -12,38 +12,47 @@ function parallaxNivel2(scene, anchoNivel, altoNivel, map) {
     var altoMapa = map?.heightInPixels || altoNivel || 1536; // Alto de referencia para escalar
     var anchoMapa = map?.widthInPixels || anchoNivel || 4096; // Ancho de referencia del nivel
 
-    var capas = [
-        ['bg5',  0.02, -60], // Cielo lejano (clave, factorX, profundidad)
+    var configuracion = [
+        ['bg5',  0.02, -60], // Cielo lejano
         ['bg6',  0.12, -50], // Nubes lejanas
         ['bg7',  0.25, -40], // Nubes cercanas
         ['bg8',  0.45, -30], // Montañas lejanas
         ['bg9',  0.70, -20], // Montañas intermedias
-        ['bg10', 0.92, -10]  // Árboles en primer plano de fondo
-    ].map(function (cfg) {
-        var img = scene.textures.get(cfg[0]).getSourceImage(); // Textura base cargada
-        var altoOrig = img?.height || 540; // Alto original del fondo
-        var anchoOrig = img?.width || altoOrig; // Ancho original del fondo
-        var escala = altoMapa / altoOrig; // Escala vertical para cubrir el mapa
-        var anchoBase = Math.max(Math.ceil(anchoMapa / escala) + 128, anchoOrig); // Margen para evitar recortes
+        ['bg10', 0.92, -10]  // Árboles de fondo
+    ];
 
-        var sprite = scene.add.tileSprite(0, 0, anchoBase, altoOrig, cfg[0]).setOrigin(0).setScale(escala).setDepth(cfg[2]); // TileSprite repetible
-        sprite.setTileScale?.(1, 1); // Mantiene muestreo fijo sin deriva de UVs
+    var capas = []; // Sprites y factores listos para actualizar
+    for (var i = 0; i < configuracion.length; i++) {
+        var cfg = configuracion[i]; // [clave, factorX, depth]
+        var img = scene.textures.get(cfg[0]).getSourceImage(); // Textura cargada
 
-        return { sprite: sprite, factorX: cfg[1], escala: escala }; // Datos de la capa
-    });
+        var altoOrig = img?.height || 540; // Alto original
+        var anchoOrig = img?.width || altoOrig; // Ancho original
+        var escala = altoMapa / altoOrig; // Escala vertical al mapa
+        var anchoBase = Math.max(Math.ceil(anchoMapa / escala) + 128, anchoOrig); // Margen anti-recorte
+
+        var sprite = scene.add.tileSprite(0, 0, anchoBase, altoOrig, cfg[0])
+            .setOrigin(0)
+            .setScale(escala)
+            .setDepth(cfg[2]);
+        sprite.setTileScale?.(1, 1); // Fija muestreo sin deriva
+
+        capas.push({ sprite: sprite, factorX: cfg[1], escala: escala });
+    }
 
     //------------------------------------------------------------------------------------
     // Sincronización por fotograma
     //------------------------------------------------------------------------------------
 
     function actualizar() {
-        var viewX = cam.worldView.x; // Borde izquierdo de la cámara
-        capas.forEach(function (c) {
-            c.sprite.setPosition(viewX, 0); // Mantiene cobertura en X y bloquea Y
-            c.sprite.tilePositionX = (viewX * c.factorX) / c.escala; // Desplaza textura según profundidad
-        });
+        var viewX = cam.worldView.x; // Borde izquierdo visible
+        for (var i = 0; i < capas.length; i++) {
+            var capa = capas[i];
+            capa.sprite.setPosition(viewX, 0); // Ancla cobertura en X
+            capa.sprite.tilePositionX = (viewX * capa.factorX) / capa.escala; // Desplaza según profundidad
+        }
     }
 
-    actualizar(); // Posiciona capas al iniciar
-    return { actualizar: actualizar }; // API para la escena
+    actualizar(); // Posición inicial
+    return { actualizar: actualizar };
 }
